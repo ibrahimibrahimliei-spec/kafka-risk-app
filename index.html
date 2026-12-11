@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kafka Signals · Risk &amp; Bərpa Kalkulyatoru</title>
+<title>Kafka Signals · Risk, Likvidasiya &amp; Kompaund Alətləri</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -11,7 +11,7 @@
     --card: #181d24;
     --card2: #1e2530;
     --gold: #c9a45c;
-    --gold-dim: rgba(201, 164, 92, 0.22);
+    --gold-dim: rgba(201, 164, 92, 0.24);
     --gold-glow: rgba(201, 164, 92, 0.12);
     --green: #26a69a;
     --green-bg: rgba(38, 166, 154, 0.12);
@@ -39,10 +39,11 @@
     .card { padding: 12px; }
     .metric .v { font-size: 16px; }
     .pill { padding: 4px 7px; font-size: 11px; }
+    .tab { font-size: 12px; padding: 9px 6px; }
   }
   header {
     display: flex; align-items: center; gap: 12px;
-    padding: 12px 14px; margin-bottom: 14px;
+    padding: 12px 14px; margin-bottom: 12px;
     background: linear-gradient(135deg, rgba(201,164,92,0.09), rgba(24,29,36,0.95));
     border: 1px solid var(--gold-dim); border-radius: 14px;
   }
@@ -56,16 +57,16 @@
   .tabs {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 4px; margin-bottom: 14px;
+    border-radius: 12px; padding: 5px; margin-bottom: 14px;
   }
   .tab {
-    border: none; background: transparent; color: var(--muted);
-    padding: 10px 8px; border-radius: 9px; font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: all .18s ease;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    padding: 9px 8px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all .18s ease; text-align: center;
   }
   .tab.active {
     background: linear-gradient(180deg, rgba(201,164,92,0.22), rgba(201,164,92,0.10));
-    color: var(--gold); border: 1px solid var(--gold-dim);
+    color: var(--gold); border-color: var(--gold-dim);
   }
   .panel { display: none; }
   .panel.active { display: block; }
@@ -75,9 +76,9 @@
     border-radius: 14px; padding: 15px; margin-bottom: 12px;
   }
   .card-title {
-    font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px;
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.9px;
     color: var(--gold); font-weight: 700; margin-bottom: 12px;
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
 
   .side-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 13px; }
@@ -107,6 +108,7 @@
   }
   .pill.active, .pill:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-glow); }
   .pill.danger { border-color: rgba(239,83,80,0.45); color: var(--red); }
+  .pill.danger.active { background: var(--red-bg); border-color: var(--red); color: #ff9a98; }
 
   .stop-mode { display: inline-flex; gap: 4px; background: var(--bg); padding: 2px; border-radius: 7px; border: 1px solid var(--border); }
   .sm-btn {
@@ -121,6 +123,8 @@
     border-radius: 11px; padding: 11px 12px;
   }
   .metric.accent { border-color: var(--gold-dim); background: linear-gradient(180deg, rgba(201,164,92,0.08), var(--bg)); }
+  .metric.danger-box { border-color: rgba(239,83,80,0.42); background: linear-gradient(180deg, rgba(239,83,80,0.09), var(--bg)); }
+  .metric.safe-box { border-color: rgba(38,166,154,0.38); background: linear-gradient(180deg, rgba(38,166,154,0.08), var(--bg)); }
   .metric .k { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
   .metric .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--txt); }
   .metric .v.gold { color: var(--gold); }
@@ -140,22 +144,30 @@
     background: var(--bg); border: 1px solid var(--border);
     border-radius: 11px; padding: 10px 8px 6px; margin-bottom: 11px;
   }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .copy-btn {
-    width: 100%; padding: 12px; border-radius: 11px;
+    width: 100%; padding: 11px 10px; border-radius: 11px;
     border: 1px solid var(--gold); background: linear-gradient(180deg, rgba(201,164,92,0.22), rgba(201,164,92,0.10));
-    color: var(--gold); font-size: 13.5px; font-weight: 700; cursor: pointer;
-    letter-spacing: 0.3px; transition: transform .1s, background .15s;
+    color: var(--gold); font-size: 13px; font-weight: 700; cursor: pointer;
+    letter-spacing: 0.2px; transition: transform .1s, background .15s;
+  }
+  .copy-btn.secondary {
+    border-color: var(--border); background: var(--bg); color: var(--txt);
   }
   .copy-btn:active { transform: scale(0.985); }
 
-  /* Slider for Tab 2 */
-  .slider-wrap { margin: 12px 0 14px; }
-  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-  .slider-big { font-size: 28px; font-weight: 800; color: var(--red); font-variant-numeric: tabular-nums; }
+  /* Sliders */
+  .slider-wrap { margin: 10px 0 12px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  .slider-big { font-size: 26px; font-weight: 800; color: var(--red); font-variant-numeric: tabular-nums; }
+  .slider-big.gold { color: var(--gold); font-size: 22px; }
   input[type="range"] {
     width: 100%; height: 6px; -webkit-appearance: none; appearance: none;
-    background: linear-gradient(90deg, var(--green) 0%, var(--gold) 35%, var(--red) 100%);
+    background: linear-gradient(90deg, var(--green) 0%, var(--gold) 45%, var(--red) 100%);
     border-radius: 5px; outline: none;
+  }
+  input[type="range"].gold-range {
+    background: linear-gradient(90deg, var(--border) 0%, var(--gold) 65%, var(--green) 100%);
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
@@ -163,10 +175,16 @@
     box-shadow: 0 0 10px rgba(201,164,92,0.55);
   }
 
-  table.ref { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  table.ref th, table.ref td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted);
+    padding: 0 4px 6px; align-items: center;
+  }
+  .leg-dot { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+
+  table.ref { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  table.ref th, table.ref td { padding: 7px 5px; border-bottom: 1px solid var(--border); text-align: right; }
   table.ref th:first-child, table.ref td:first-child { text-align: left; }
-  table.ref th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+  table.ref th { color: var(--muted); font-weight: 600; font-size: 10.5px; text-transform: uppercase; }
   table.ref tr.hi td { color: var(--gold); font-weight: 700; background: var(--gold-glow); }
 
   footer {
@@ -188,8 +206,10 @@
   </header>
 
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('risk', this)">🧮 Risk &amp; Mövqe</button>
-    <button class="tab" onclick="switchTab('rec', this)">📉 İtkini Bərpa</button>
+    <button class="tab active" id="nav-risk" onclick="switchTab('risk', this)">🧮 Risk &amp; Mövqe</button>
+    <button class="tab" id="nav-rec" onclick="switchTab('rec', this)">📉 İtkini Bərpa</button>
+    <button class="tab" id="nav-liq" onclick="switchTab('liq', this)">💀 50x vs 2x</button>
+    <button class="tab" id="nav-comp" onclick="switchTab('comp', this)">📈 Kompaund</button>
   </div>
 
   <!-- ================= TAB 1: RISK & POSITION CALCULATOR (#71) ================= -->
@@ -366,6 +386,242 @@
     </div>
   </div>
 
+  <!-- ================= TAB 3: 50x vs 2x LIQUIDATION SIMULATOR (#72) ================= -->
+  <div id="tab-liq" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>50x vs 2x — Neçə Həftəyə Likvid Olaram?</span>
+        <span style="color:var(--muted);font-weight:500;text-transform:none;">500 Monte Carlo</span>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Başlanğıc Balans (USDT)</label>
+          <input type="number" id="liqBal" value="100" min="10" step="any" oninput="runLiqSim()">
+          <div class="pills">
+            <button class="pill" onclick="setLiqVal('liqBal',50)">$50</button>
+            <button class="pill active" onclick="setLiqVal('liqBal',100)">$100</button>
+            <button class="pill" onclick="setLiqVal('liqBal',500)">$500</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Seçdiyin Leverage (Isolated)</label>
+          <input type="number" id="liqLev" value="50" min="2" max="125" step="1" oninput="runLiqSim()">
+          <div class="pills">
+            <button class="pill" onclick="setLiqVal('liqLev',5)">5x</button>
+            <button class="pill" onclick="setLiqVal('liqLev',10)">10x</button>
+            <button class="pill danger" onclick="setLiqVal('liqLev',20)">20x</button>
+            <button class="pill danger active" onclick="setLiqVal('liqLev',50)">50x</button>
+            <button class="pill danger" onclick="setLiqVal('liqLev',100)">100x</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row2" style="margin-bottom:6px;">
+        <div class="field">
+          <label>Hər Əməliyyatda Marja %</label>
+          <input type="number" id="liqMarginPct" value="15" min="1" max="100" step="1" oninput="runLiqSim()">
+          <div class="pills">
+            <button class="pill" onclick="setLiqVal('liqMarginPct',5)">5%</button>
+            <button class="pill active" onclick="setLiqVal('liqMarginPct',15)">15%</button>
+            <button class="pill danger" onclick="setLiqVal('liqMarginPct',30)">30%</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Həftəlik Əməliyyat Sayı</label>
+          <input type="number" id="liqTpw" value="5" min="1" max="25" step="1" oninput="runLiqSim()">
+          <div class="pills">
+            <button class="pill" onclick="setLiqVal('liqTpw',3)">3</button>
+            <button class="pill active" onclick="setLiqVal('liqTpw',5)">5</button>
+            <button class="pill" onclick="setLiqVal('liqTpw',10)">10</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="slider-wrap" style="margin-bottom:4px;">
+        <div class="slider-head">
+          <span style="font-size:11.5px;color:var(--muted);">Qələbə Ehtimalı (2R Hədəf / 1R Stop)</span>
+          <span class="slider-big gold" id="liq-wr-lbl">45%</span>
+        </div>
+        <input type="range" class="gold-range" id="liqWr" min="30" max="60" value="45" oninput="runLiqSim()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>26 Həftəlik (6 Ay) Simulyasiya Nəticəsi</span>
+        <span id="liq-dist-tag" style="color:var(--red);font-weight:700;">Liq məsafəsi: 1.5%</span>
+      </div>
+
+      <div id="liq-verdict" class="banner bad">💀 50x leverage-də təbii şam iynəsi hesabı stopdan əvvəl likvid edir.</div>
+
+      <div class="metrics">
+        <div class="metric danger-box">
+          <div class="k" id="liq-chosen-k">Seçilmiş 50x · Sıfırlanma</div>
+          <div class="v red" id="liq-ruin">99%</div>
+          <div class="sub" id="liq-weeks">Median ömür: ~3 həftə</div>
+        </div>
+        <div class="metric safe-box">
+          <div class="k">Kafka 2x (1% Risk) · Sağ Qalma</div>
+          <div class="v green" id="liq-safe-surv">100%</div>
+          <div class="sub" id="liq-safe-med">6 ay median: $158</div>
+        </div>
+        <div class="metric">
+          <div class="k" id="liq-chosen-med-k">50x · 6 Ay Sonra Median</div>
+          <div class="v red" id="liq-chosen-med">$0.00</div>
+          <div class="sub" id="liq-wick-hit">İynə likvidi: ~78% treyd</div>
+        </div>
+        <div class="metric accent">
+          <div class="k">İynəyə Dözümlülük</div>
+          <div class="v gold" id="liq-surv-gap">49.5% vs 1.5%</div>
+          <div class="sub">2x Isolated vs Seçilmiş</div>
+        </div>
+      </div>
+
+      <div class="svg-box">
+        <div class="legend">
+          <span><span class="leg-dot" style="background:#26a69a;"></span>Kafka 2x · 1% Risk (median)</span>
+          <span><span class="leg-dot" style="background:#ef5350;"></span><span id="liq-leg-chosen">Seçilmiş 50x</span> (median)</span>
+        </div>
+        <svg id="liq-chart" viewBox="0 0 460 190" width="100%" height="190"></svg>
+      </div>
+
+      <div class="btn-row">
+        <button class="copy-btn secondary" onclick="runLiqSim(true)">🎲 Yenidən Simulyasiya</button>
+        <button class="copy-btn" id="liq-copy-btn" onclick="copyLiq()">📋 Nəticəni Kopyala</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Niyə Eyni Strategiya 50x-də Uduzur?</span></div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.55;">
+        Kriptoda normal əməliyyat zamanı qiymət hədəfə getməzdən əvvəl tez-tez <b style="color:var(--txt);">2%–7% əks iynə</b> atır.
+        <b style="color:var(--red);">50x Isolated</b> rejimində likvidasiya cəmi <b style="color:var(--red);">~1.5%</b> məsafədədir — yəni istiqaməti düz tapsan belə, təsadüfi bir iynə marjanı silir.
+        <b style="color:var(--green);">2x Isolated (1% risk)</b> rejimində isə likvidasiya <b style="color:var(--green);">~49.5%</b> uzaqdadır; iynə səni oyundan çıxara bilmir.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: $100 COMPOUNDING PLANNER (#78) ================= -->
+  <div id="tab-comp" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Kompaund &amp; İntizam Planlayıcısı</span>
+        <span style="color:var(--muted);font-weight:500;text-transform:none;">Sabit % Risk</span>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Başlanğıc Balans (USDT)</label>
+          <input type="number" id="cBal" value="100" min="10" step="any" oninput="calcComp()">
+          <div class="pills">
+            <button class="pill" onclick="setCompVal('cBal',50)">$50</button>
+            <button class="pill active" onclick="setCompVal('cBal',100)">$100</button>
+            <button class="pill" onclick="setCompVal('cBal',500)">$500</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Aylıq Əlavə Depozit (USDT)</label>
+          <input type="number" id="cAdd" value="0" min="0" step="any" oninput="calcComp()">
+          <div class="pills">
+            <button class="pill active" onclick="setCompVal('cAdd',0)">$0</button>
+            <button class="pill" onclick="setCompVal('cAdd',25)">+$25</button>
+            <button class="pill" onclick="setCompVal('cAdd',50)">+$50</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row2" style="margin-bottom:6px;">
+        <div class="field">
+          <label>1 Əməliyyatda Risk % (1R)</label>
+          <input type="number" id="cRisk" value="1" min="0.25" max="5" step="0.25" oninput="calcComp()">
+          <div class="pills">
+            <button class="pill" onclick="setCompVal('cRisk',0.5)">0.5%</button>
+            <button class="pill active" onclick="setCompVal('cRisk',1)">1%</button>
+            <button class="pill" onclick="setCompVal('cRisk',1.5)">1.5%</button>
+            <button class="pill" onclick="setCompVal('cRisk',2)">2%</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Plan Müddəti (Ay)</label>
+          <input type="number" id="cMonths" value="12" min="3" max="36" step="1" oninput="calcComp()">
+          <div class="pills">
+            <button class="pill" onclick="setCompVal('cMonths',6)">6 ay</button>
+            <button class="pill active" onclick="setCompVal('cMonths',12)">12 ay</button>
+            <button class="pill" onclick="setCompVal('cMonths',24)">24 ay</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="slider-wrap" style="margin-bottom:4px;">
+        <div class="slider-head">
+          <span style="font-size:11.5px;color:var(--muted);">Aylıq Orta Xalis Nəticə (R)</span>
+          <span class="slider-big gold" id="c-r-lbl">+8R / ay</span>
+        </div>
+        <input type="range" class="gold-range" id="cMonthlyR" min="2" max="20" value="8" oninput="calcComp()">
+        <div class="pills" style="margin-top:8px;">
+          <button class="pill" onclick="setCompR(4)">+4R (Ehtiyatlı)</button>
+          <button class="pill active" onclick="setCompR(8)">+8R (Orta)</button>
+          <button class="pill" onclick="setCompR(12)">+12R</button>
+          <button class="pill" onclick="setCompR(16)">+16R</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Proqnoz Xülasəsi</span>
+        <span id="c-rate-tag" style="color:var(--green);font-weight:700;">Aylıq: +8.0%</span>
+      </div>
+
+      <div class="metrics">
+        <div class="metric accent">
+          <div class="k" id="c-end-k">12 Ay Sonra Balans</div>
+          <div class="v gold" id="c-end-bal">$251.82</div>
+          <div class="sub" id="c-end-pct">+151.8% artım</div>
+        </div>
+        <div class="metric safe-box">
+          <div class="k">Yeni 1R Ölçüsü</div>
+          <div class="v green" id="c-end-1r">$2.52</div>
+          <div class="sub" id="c-start-1r">Başlanğıc 1R: $1.00</div>
+        </div>
+        <div class="metric">
+          <div class="k">Cəmi Yatırılan / Xalis Qazanc</div>
+          <div class="v" id="c-net-profit">+$151.82</div>
+          <div class="sub" id="c-invested">Yatırılan: $100.00</div>
+        </div>
+        <div class="metric">
+          <div class="k">Kompaund Üstünlüyü</div>
+          <div class="v gold" id="c-bonus">+$55.82</div>
+          <div class="sub" id="c-simple-sub">Sabit risklə: $196.00</div>
+        </div>
+      </div>
+
+      <div class="svg-box">
+        <div class="legend">
+          <span><span class="leg-dot" style="background:#c9a45c;"></span>Kompaund (1R böyüyür)</span>
+          <span><span class="leg-dot" style="background:#8f96a3;"></span>Sadə (sabit $ 1R)</span>
+        </div>
+        <svg id="comp-chart" viewBox="0 0 460 185" width="100%" height="185"></svg>
+      </div>
+
+      <div class="banner warn" style="margin-bottom:10px;">
+        <span>🕯</span>
+        <span><b>Dürüst Qeyd:</b> Real bazarda hər ay müsbət bağlanmır — mənfi aylar (−3R..−6R) qaçılmazdır. Bu cədvəl zəmanət deyil, <b>sabit % risk + zamanın</b> riyazi gücünü göstərir.</span>
+      </div>
+
+      <button class="copy-btn" id="comp-copy-btn" onclick="copyComp()">📋 Planı Kopyala</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Mərhələ Cədvəli</span></div>
+      <table class="ref">
+        <thead><tr><th>Ay</th><th>Balans</th><th>1R ($)</th><th>Xalis Qazanc</th></tr></thead>
+        <tbody id="comp-table"></tbody>
+      </table>
+    </div>
+  </div>
+
   <footer>
     <div class="quote">"Hiss yoxdur. Yalnız data, risk və səbir."</div>
     <div><a href="https://t.me/kafkasignals" target="_blank">@kafkasignals</a> · Maliyyə məsləhəti deyil, riyazi risk alətidir.</div>
@@ -385,6 +641,9 @@
   let side = 'SHORT';
   let stopMode = 'pct';
   let lastSummary = '';
+  let lastLiqSummary = '';
+  let lastCompSummary = '';
+  let simSeed = 1910;
 
   function fmtPx(x) {
     if (!isFinite(x) || x <= 0) return '—';
@@ -395,14 +654,38 @@
     return x.toFixed(8);
   }
 
+  function fmtUsd(x) {
+    if (!isFinite(x)) return '$0';
+    if (x >= 10000) return '$' + Math.round(x).toLocaleString('en-US');
+    if (x >= 1000) return '$' + x.toFixed(0);
+    return '$' + x.toFixed(2);
+  }
+
   function switchTab(id, btn) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    else {
+      const nb = document.getElementById('nav-' + id);
+      if (nb) nb.classList.add('active');
+    }
+    const panel = document.getElementById('tab-' + id);
+    if (panel) panel.classList.add('active');
     if (id === 'rec') calcRec();
+    if (id === 'liq') runLiqSim(false);
+    if (id === 'comp') calcComp();
   }
 
+  function highlightPill(el, v) {
+    const box = el.parentElement.querySelector('.pills');
+    if (!box) return;
+    box.querySelectorAll('.pill').forEach(p => {
+      const num = parseFloat(p.textContent.replace(/[^0-9.]/g, ''));
+      p.classList.toggle('active', Math.abs(num - v) < 1e-6);
+    });
+  }
+
+  /* ================= TAB 1: RISK ================= */
   function setSide(s) {
     side = s;
     document.getElementById('btn-short').classList.toggle('active', s === 'SHORT');
@@ -415,8 +698,7 @@
   }
 
   function setStopMode(m) {
-    const prev = stopMode;
-    if (prev === m) return;
+    if (stopMode === m) return;
     stopMode = m;
     document.getElementById('sm-pct').classList.toggle('active', m === 'pct');
     document.getElementById('sm-px').classList.toggle('active', m === 'px');
@@ -436,13 +718,7 @@
   function setVal(id, v) {
     const el = document.getElementById(id);
     el.value = v;
-    const box = el.parentElement.querySelector('.pills');
-    if (box) {
-      box.querySelectorAll('.pill').forEach(p => {
-        const num = parseFloat(p.textContent.replace(/[^0-9.]/g, ''));
-        p.classList.toggle('active', Math.abs(num - v) < 1e-6);
-      });
-    }
+    highlightPill(el, v);
     calcRisk();
   }
 
@@ -484,7 +760,6 @@
     const marginPct = (margin / bal) * 100;
     const tpPx = side === 'SHORT' ? entry * (1 - tpR * stopDist) : entry * (1 + tpR * stopDist);
     const profUsd = riskUsd * tpR;
-    // Conservative isolated liquidation (MMR ~ 0.5%)
     const mmr = 0.005;
     const liqMove = Math.max(0.002, (1 / lev) - mmr);
     const liqPx = side === 'SHORT' ? entry * (1 + liqMove) : entry * (1 - liqMove);
@@ -538,16 +813,16 @@
   function drawPriceMap(entry, sl, tp, liq) {
     const svg = document.getElementById('price-map');
     const pts = [
-      { label: 'TP', px: tp, col: '#26a69a', yOff: 18 },
-      { label: 'GİRİŞ', px: entry, col: '#c9a45c', yOff: 18 },
-      { label: 'STOP', px: sl, col: '#ef5350', yOff: 18 },
-      { label: 'LİQ', px: liq, col: '#8f96a3', yOff: 74 },
+      { label: 'TP', px: tp, col: '#26a69a' },
+      { label: 'GİRİŞ', px: entry, col: '#c9a45c' },
+      { label: 'STOP', px: sl, col: '#ef5350' },
+      { label: 'LİQ', px: liq, col: '#8f96a3' },
     ];
     const minP = Math.min(...pts.map(p => p.px));
     const maxP = Math.max(...pts.map(p => p.px));
     const span = Math.max(1e-9, maxP - minP);
     const mapX = p => 32 + ((p - minP) / span) * 396;
-    const xE = mapX(entry), xS = mapX(sl), xT = mapX(tp), xL = mapX(liq);
+    const xE = mapX(entry), xS = mapX(sl), xT = mapX(tp);
 
     svg.innerHTML = `
       <line x1="28" y1="46" x2="432" y2="46" stroke="#2a3240" stroke-width="4" stroke-linecap="round"/>
@@ -565,15 +840,19 @@
     `;
   }
 
-  function copyOrder() {
-    if (!lastSummary) return;
-    navigator.clipboard.writeText(lastSummary).then(() => {
-      const b = document.getElementById('copy-btn');
+  function copyText(txt, btnId, defLbl) {
+    if (!txt) return;
+    navigator.clipboard.writeText(txt).then(() => {
+      const b = document.getElementById(btnId);
       b.textContent = '✅ Kopyalandı!';
-      setTimeout(() => b.textContent = '📋 Order Xülasəsini Kopyala', 1600);
-    }).catch(() => alert(lastSummary));
+      setTimeout(() => b.textContent = defLbl, 1600);
+    }).catch(() => alert(txt));
   }
+  function copyOrder() { copyText(lastSummary, 'copy-btn', '📋 Order Xülasəsini Kopyala'); }
+  function copyLiq()   { copyText(lastLiqSummary, 'liq-copy-btn', '📋 Nəticəni Kopyala'); }
+  function copyComp()  { copyText(lastCompSummary, 'comp-copy-btn', '📋 Planı Kopyala'); }
 
+  /* ================= TAB 2: RECOVERY ================= */
   function setLoss(v) {
     document.getElementById('lossSlider').value = v;
     document.querySelectorAll('#tab-rec .pill').forEach(p => {
@@ -648,8 +927,323 @@
     `;
   }
 
+  /* ================= TAB 3: 50x vs 2x MONTE CARLO (#72) ================= */
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function setLiqVal(id, v) {
+    const el = document.getElementById(id);
+    el.value = v;
+    highlightPill(el, v);
+    runLiqSim(false);
+  }
+
+  function median(arr) {
+    const s = arr.slice().sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function runLiqSim(reseed) {
+    if (reseed) simSeed = (simSeed * 1664525 + 1013904223) >>> 0;
+    const bal0 = Math.max(10, parseFloat(document.getElementById('liqBal').value) || 100);
+    const lev = Math.max(2, Math.min(125, parseFloat(document.getElementById('liqLev').value) || 50));
+    const marginPct = Math.max(1, Math.min(100, parseFloat(document.getElementById('liqMarginPct').value) || 15)) / 100;
+    const tpw = Math.max(1, Math.min(25, Math.round(parseFloat(document.getElementById('liqTpw').value) || 5)));
+    const wr = (parseFloat(document.getElementById('liqWr').value) || 45) / 100;
+
+    document.getElementById('liq-wr-lbl').textContent = Math.round(wr * 100) + '%';
+
+    const WEEKS = 26;
+    const SIMS = 500;
+    const STOP_DIST = 0.10;          // Normal 10% stop distance
+    const TP_DIST = 0.20;            // 2R target (20% move)
+    const FEE_RT = 0.0012;           // 0.12% round-trip fee on notional
+    const liqDist = Math.max(0.004, (1 / lev) - 0.005);
+    const safeLiqDist = (1 / 2) - 0.005; // 49.5%
+
+    const rng = mulberry32(simSeed ^ Math.round(lev * 31 + wr * 997 + marginPct * 701 + tpw * 13));
+
+    const chosenCurves = Array.from({ length: WEEKS + 1 }, () => []);
+    const safeCurves   = Array.from({ length: WEEKS + 1 }, () => []);
+    const sampleChosen = [];
+    const sampleSafe   = [];
+
+    let ruinCount = 0;
+    let safeSurvCount = 0;
+    let ruinWeeks = [];
+    let totalChosenTrades = 0;
+    let wickLiqTrades = 0;
+
+    for (let s = 0; s < SIMS; s++) {
+      let bC = bal0, bS = bal0;
+      let ruinedAt = null;
+      const pC = [bC], pS = [bS];
+      chosenCurves[0].push(bC);
+      safeCurves[0].push(bS);
+
+      for (let w = 1; w <= WEEKS; w++) {
+        for (let k = 0; k < tpw; k++) {
+          const isWin = rng() < wr;
+          // Realistic crypto adverse excursion (wick noise against entry):
+          // Exponential with mean 4.2% on winning trades (noise before TP), >= 10% on losing trades.
+          const u = Math.max(1e-6, 1 - rng());
+          const advWick = isWin ? (-0.042 * Math.log(u)) : (STOP_DIST + (-0.035 * Math.log(u)));
+
+          // --- Safe Kafka 2x Isolated (1% fixed risk, 10% stop -> 10% notional, 5% margin) ---
+          if (bS > bal0 * 0.05) {
+            const feeS = bS * 0.10 * FEE_RT;
+            if (advWick >= safeLiqDist) {
+              bS = Math.max(0, bS - bS * 0.05);
+            } else if (isWin) {
+              bS = bS * 1.02 - feeS;
+            } else {
+              bS = Math.max(0, bS * 0.99 - feeS);
+            }
+          }
+
+          // --- Chosen High-Leverage Isolated Trader ---
+          if (bC > bal0 * 0.10) {
+            totalChosenTrades++;
+            const margin = bC * marginPct;
+            const notional = margin * lev;
+            const feeC = notional * FEE_RT;
+
+            if (advWick >= liqDist) {
+              // Liquidated by wick/move BEFORE stop or TP! Entire isolated margin lost.
+              wickLiqTrades++;
+              bC = Math.max(0, bC - margin);
+            } else if (isWin) {
+              // Price reaches TP (20%) or realistic high-lev partial take-profit (+2R of stop or +100% margin cap)
+              const gain = Math.min(margin * 2.0, notional * TP_DIST);
+              bC = bC + gain - feeC;
+            } else {
+              // Stopped at 10% without liquidation (only possible if liqDist > 10%)
+              const loss = Math.min(margin, notional * STOP_DIST);
+              bC = Math.max(0, bC - loss - feeC);
+            }
+            if (bC <= bal0 * 0.15 && ruinedAt === null) ruinedAt = w;
+          }
+        }
+        chosenCurves[w].push(bC);
+        safeCurves[w].push(bS);
+        if (s < 10) { pC.push(bC); pS.push(bS); }
+      }
+      if (bC <= bal0 * 0.15) ruinCount++;
+      if (ruinedAt !== null) ruinWeeks.push(ruinedAt);
+      if (bS > bal0 * 0.50) safeSurvCount++;
+      if (s < 10) { sampleChosen.push(pC); sampleSafe.push(pS); }
+    }
+
+    const medC = chosenCurves.map(median);
+    const medS = safeCurves.map(median);
+    const ruinPct = (ruinCount / SIMS) * 100;
+    const safeSurvPct = (safeSurvCount / SIMS) * 100;
+    const wickHitPct = totalChosenTrades ? (wickLiqTrades / totalChosenTrades) * 100 : 0;
+    const medRuinWk = ruinWeeks.length ? Math.round(median(ruinWeeks)) : null;
+
+    document.getElementById('liq-dist-tag').textContent = `Liq məsafəsi: ${(liqDist * 100).toFixed(1)}%`;
+    document.getElementById('liq-chosen-k').textContent = `Seçilmiş ${lev}x · Sıfırlanma`;
+    document.getElementById('liq-chosen-med-k').textContent = `${lev}x · 6 Ay Sonra Median`;
+    document.getElementById('liq-leg-chosen').textContent = `Seçilmiş ${lev}x`;
+    document.getElementById('liq-ruin').textContent = ruinPct.toFixed(0) + '%';
+    document.getElementById('liq-weeks').textContent = medRuinWk
+      ? `Median ömür: ~${medRuinWk} həftə`
+      : `6 ayda sıfırlanmadı`;
+    document.getElementById('liq-safe-surv').textContent = safeSurvPct.toFixed(0) + '%';
+    document.getElementById('liq-safe-med').textContent = `6 ay median: ${fmtUsd(medS[WEEKS])}`;
+    document.getElementById('liq-chosen-med').textContent = fmtUsd(medC[WEEKS]);
+    document.getElementById('liq-chosen-med').className = 'v ' + (medC[WEEKS] >= bal0 ? 'green' : 'red');
+    document.getElementById('liq-wick-hit').textContent = `İynə likvidi: ~${wickHitPct.toFixed(0)}% treyd`;
+    document.getElementById('liq-surv-gap').textContent = `${(safeLiqDist * 100).toFixed(1)}% vs ${(liqDist * 100).toFixed(1)}%`;
+
+    const vb = document.getElementById('liq-verdict');
+    if (ruinPct >= 60) {
+      vb.className = 'banner bad';
+      vb.textContent = `💀 ${lev}x Isolated (${(liqDist*100).toFixed(1)}% liq): 500 simulyasiyanın ${ruinPct.toFixed(0)}%-i orta hesabla ~${medRuinWk || 4} həftəyə sıradan çıxdı — eyni win-rate ilə 2x isə ${fmtUsd(medS[WEEKS])} oldu.`;
+    } else if (ruinPct >= 20) {
+      vb.className = 'banner warn';
+      vb.textContent = `⚠️ ${lev}x Isolated risklidir: simulyasiyaların ${ruinPct.toFixed(0)}%-i ciddi əridi (iynə likvidi ${wickHitPct.toFixed(0)}%). 2x sabit 1% risk daha dözümlüdür.`;
+    } else {
+      vb.className = 'banner ok';
+      vb.textContent = `✅ Aşağı leverage (${lev}x): likvidasiya məsafəsi (${(liqDist*100).toFixed(1)}%) kifayət qədər genişdir. 1% risk qaydası ilə hesab sağ qalır.`;
+    }
+
+    drawLiqChart(bal0, medS, medC, sampleSafe, sampleChosen, WEEKS);
+
+    lastLiqSummary = [
+      `💀 KAFKA 50x vs 2x SİMULYASİYA (500 Monte Carlo · 6 ay)`,
+      `Balans: ${fmtUsd(bal0)} · Həftədə ${tpw} əməliyyat · Win-rate: ${Math.round(wr*100)}%`,
+      `🔴 ${lev}x (${(liqDist*100).toFixed(1)}% liq): Sıfırlanma ${ruinPct.toFixed(0)}%` + (medRuinWk ? ` (~${medRuinWk} həftəyə)` : '') + ` · Median: ${fmtUsd(medC[WEEKS])}`,
+      `🟢 Kafka 2x (1% risk, 49.5% liq): Sağ qalma ${safeSurvPct.toFixed(0)}% · Median: ${fmtUsd(medS[WEEKS])}`,
+      `— @kafkasignals`
+    ].join('\n');
+  }
+
+  function drawLiqChart(bal0, medS, medC, sS, sC, WKS) {
+    const svg = document.getElementById('liq-chart');
+    const W = 460, H = 190, padL = 50, padR = 16, padT = 14, padB = 26;
+    const allVals = medS.concat(medC, [bal0 * 1.4]);
+    const maxY = Math.max(bal0 * 1.5, Math.max(...allVals) * 1.12);
+    const xOf = w => padL + (w / WKS) * (W - padL - padR);
+    const yOf = v => H - padB - (Math.min(maxY, Math.max(0, v)) / maxY) * (H - padT - padB);
+    const toPath = arr => arr.map((v, i) => (i === 0 ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(v).toFixed(1)).join(' ');
+
+    const yTicks = [0, maxY * 0.33, maxY * 0.66, maxY];
+    const xTicks = [0, 6, 13, 20, 26];
+    const yRuin = yOf(bal0 * 0.15);
+
+    svg.innerHTML = `
+      ${yTicks.map(v => `
+        <line x1="${padL}" y1="${yOf(v)}" x2="${W - padR}" y2="${yOf(v)}" stroke="#232a35" stroke-dasharray="3,3"/>
+        <text x="${padL - 6}" y="${yOf(v) + 3.5}" fill="#8f96a3" font-size="9.5" text-anchor="end">${fmtUsd(v)}</text>
+      `).join('')}
+      ${xTicks.map(w => `
+        <text x="${xOf(w)}" y="${H - 7}" fill="#8f96a3" font-size="9.5" text-anchor="middle">${w === 0 ? 'Başl.' : w + 'h'}</text>
+      `).join('')}
+      <line x1="${padL}" y1="${yRuin}" x2="${W - padR}" y2="${yRuin}" stroke="#ef5350" stroke-dasharray="4,4" opacity="0.45"/>
+      <text x="${W - padR - 2}" y="${yRuin - 4}" fill="#ef5350" font-size="9" opacity="0.8" text-anchor="end">💀 Likvid Zonası</text>
+      ${sS.map(p => `<path d="${toPath(p)}" fill="none" stroke="#26a69a" stroke-width="1" opacity="0.16"/>`).join('')}
+      ${sC.map(p => `<path d="${toPath(p)}" fill="none" stroke="#ef5350" stroke-width="1" opacity="0.18"/>`).join('')}
+      <path d="${toPath(medS)}" fill="none" stroke="#26a69a" stroke-width="3" stroke-linecap="round"/>
+      <path d="${toPath(medC)}" fill="none" stroke="#ef5350" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${xOf(WKS)}" cy="${yOf(medS[WKS])}" r="4.5" fill="#26a69a" stroke="#111418" stroke-width="1.5"/>
+      <circle cx="${xOf(WKS)}" cy="${yOf(medC[WKS])}" r="4.5" fill="#ef5350" stroke="#111418" stroke-width="1.5"/>
+    `;
+  }
+
+  /* ================= TAB 4: COMPOUND PLANNER (#78) ================= */
+  function setCompVal(id, v) {
+    const el = document.getElementById(id);
+    el.value = v;
+    highlightPill(el, v);
+    calcComp();
+  }
+
+  function setCompR(v) {
+    document.getElementById('cMonthlyR').value = v;
+    document.querySelectorAll('#tab-comp .slider-wrap .pill').forEach(p => {
+      const num = parseFloat(p.textContent.replace(/[^0-9.]/g, ''));
+      p.classList.toggle('active', num === v);
+    });
+    calcComp();
+  }
+
+  function calcComp() {
+    const bal0 = Math.max(10, parseFloat(document.getElementById('cBal').value) || 100);
+    const addM = Math.max(0, parseFloat(document.getElementById('cAdd').value) || 0);
+    const riskPct = Math.max(0.25, Math.min(5, parseFloat(document.getElementById('cRisk').value) || 1));
+    const months = Math.max(3, Math.min(36, Math.round(parseFloat(document.getElementById('cMonths').value) || 12)));
+    const monthlyR = Math.max(1, parseFloat(document.getElementById('cMonthlyR').value) || 8);
+
+    const mRate = (monthlyR * riskPct) / 100;
+    document.getElementById('c-r-lbl').textContent = `+${monthlyR}R / ay`;
+    document.getElementById('c-rate-tag').textContent = `Aylıq: +${(mRate * 100).toFixed(1)}%`;
+    document.getElementById('c-end-k').textContent = `${months} Ay Sonra Balans`;
+
+    const compArr = [bal0];
+    const simpArr = [bal0];
+    let bComp = bal0, bSimp = bal0;
+    const fixed1R = bal0 * (riskPct / 100);
+
+    for (let m = 1; m <= months; m++) {
+      bComp = bComp * (1 + mRate) + addM;
+      bSimp = bSimp + (fixed1R * monthlyR) + addM;
+      compArr.push(bComp);
+      simpArr.push(bSimp);
+    }
+
+    const invested = bal0 + addM * months;
+    const netProf = bComp - invested;
+    const pctGain = ((bComp / invested) - 1) * 100;
+    const bonus = bComp - bSimp;
+    const end1R = bComp * (riskPct / 100);
+
+    document.getElementById('c-end-bal').textContent = fmtUsd(bComp);
+    document.getElementById('c-end-pct').textContent = `+${pctGain.toFixed(0)}% xalis artım`;
+    document.getElementById('c-end-1r').textContent = fmtUsd(end1R);
+    document.getElementById('c-start-1r').textContent = `Başlanğıc 1R: ${fmtUsd(fixed1R)}`;
+    document.getElementById('c-net-profit').textContent = '+' + fmtUsd(netProf);
+    document.getElementById('c-invested').textContent = `Yatırılan: ${fmtUsd(invested)}`;
+    document.getElementById('c-bonus').textContent = '+' + fmtUsd(Math.max(0, bonus));
+    document.getElementById('c-simple-sub').textContent = `Sabit risklə: ${fmtUsd(bSimp)}`;
+
+    drawCompChart(compArr, simpArr, months);
+
+    // Build milestone rows (5–6 crisp rows)
+    const step = months <= 6 ? 1 : months <= 12 ? 3 : 6;
+    const ms = [1];
+    for (let m = step; m < months; m += step) if (!ms.includes(m)) ms.push(m);
+    if (!ms.includes(months)) ms.push(months);
+
+    document.getElementById('comp-table').innerHTML = ms.map(m => {
+      const b = compArr[m];
+      const inv = bal0 + addM * m;
+      const prof = b - inv;
+      const r1 = b * (riskPct / 100);
+      const hi = m === months ? ' class="hi"' : '';
+      return `<tr${hi}><td>Ay ${m}</td><td>${fmtUsd(b)}</td><td>${fmtUsd(r1)}</td><td style="color:#26a69a">+${fmtUsd(prof)}</td></tr>`;
+    }).join('');
+
+    lastCompSummary = [
+      `📈 KAFKA KOMPAUND PLANI (${months} ay)`,
+      `Başlanğıc: ${fmtUsd(bal0)}` + (addM > 0 ? ` (+${fmtUsd(addM)}/ay)` : '') + ` · Risk: ${riskPct}% · Orta: +${monthlyR}R/ay`,
+      `Yekun Balans: ${fmtUsd(bComp)} (+${pctGain.toFixed(0)}%) · Yeni 1R: ${fmtUsd(end1R)}`,
+      `Kompaund fərqi: +${fmtUsd(Math.max(0, bonus))} (sabit risklə ${fmtUsd(bSimp)})`,
+      `— @kafkasignals (riyazi proqnoz, zəmanət deyil)`
+    ].join('\n');
+  }
+
+  function drawCompChart(compArr, simpArr, M) {
+    const svg = document.getElementById('comp-chart');
+    const W = 460, H = 185, padL = 54, padR = 16, padT = 16, padB = 26;
+    const maxY = Math.max(compArr[M], simpArr[M]) * 1.12;
+    const minY = Math.min(compArr[0], simpArr[0]) * 0.9;
+    const spanY = Math.max(1, maxY - minY);
+    const xOf = m => padL + (m / M) * (W - padL - padR);
+    const yOf = v => H - padB - ((v - minY) / spanY) * (H - padT - padB);
+    const toPath = arr => arr.map((v, i) => (i === 0 ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(v).toFixed(1)).join(' ');
+
+    const yTicks = [minY, minY + spanY * 0.33, minY + spanY * 0.66, maxY];
+    const xTicks = [0, Math.round(M * 0.25), Math.round(M * 0.5), Math.round(M * 0.75), M];
+    const areaD = toPath(compArr) + ` L${xOf(M).toFixed(1)},${(H - padB).toFixed(1)} L${xOf(0).toFixed(1)},${(H - padB).toFixed(1)} Z`;
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="goldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#c9a45c" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#c9a45c" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      ${yTicks.map(v => `
+        <line x1="${padL}" y1="${yOf(v)}" x2="${W - padR}" y2="${yOf(v)}" stroke="#232a35" stroke-dasharray="3,3"/>
+        <text x="${padL - 6}" y="${yOf(v) + 3.5}" fill="#8f96a3" font-size="9.5" text-anchor="end">${fmtUsd(v)}</text>
+      `).join('')}
+      ${xTicks.map(m => `
+        <text x="${xOf(m)}" y="${H - 7}" fill="#8f96a3" font-size="9.5" text-anchor="middle">${m === 0 ? '0' : m + 'a'}</text>
+      `).join('')}
+      <path d="${areaD}" fill="url(#goldFill)"/>
+      <path d="${toPath(simpArr)}" fill="none" stroke="#8f96a3" stroke-width="2" stroke-dasharray="5,4"/>
+      <path d="${toPath(compArr)}" fill="none" stroke="#c9a45c" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${xOf(M)}" cy="${yOf(compArr[M])}" r="5" fill="#c9a45c" stroke="#111418" stroke-width="2"/>
+    `;
+  }
+
+  // Init all tabs + honor URL deep-link (?tab=risk|rec|liq|comp or #risk|#rec|#liq|#comp)
   calcRisk();
   calcRec();
+  runLiqSim(false);
+  calcComp();
+  try {
+    const q = new URLSearchParams(window.location.search).get('tab') || (window.location.hash || '').replace(/^#/, '');
+    if (q && ['risk', 'rec', 'liq', 'comp'].includes(q)) switchTab(q, null);
+  } catch (e) {}
 </script>
 </body>
 </html>
