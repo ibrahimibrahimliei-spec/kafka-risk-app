@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "channel": "@kafkasignals",
+  "channel_url": "https://t.me/kafkasignals",
+  "launch_date": "2026-12-10",
+  "updated_at": "2026-12-12 02:20 (+04)",
+  "source": "Telegram /kanal arxiv",
+  "live_trades": [],
+  "benchmark": {
+    "period": "2020–2026",
+    "note": "Komissiya çıxılmaqla 7 illik yoxlanmış tarixi R etalonu (Modul A SHORT + Modul B LONG). Keçmiş nəticə gələcək zəmanəti deyil.",
+    "summary": {
+      "total_trades": 2154,
+      "total_r": 438.7,
+      "avg_r": 0.204,
+      "win_rate_pct": 50.3,
+      "max_dd_r": -45.4,
+      "positive_years": 5,
+      "total_years": 7,
+      "long_module_note": "Modul B (LONG): +79.2R · 0/7 mənfi il · DD −8.2R"
+    },
+    "yearly": [
+      { "year": "2020", "r": 9.3 },
+      { "year": "2021", "r": 73.6 },
+      { "year": "2022", "r": -0.3 },
+      { "year": "2023", "r": 51.1 },
+      { "year": "2024", "r": -22.6 },
+      { "year": "2025", "r": 169.7 },
+      { "year": "2026", "r": 157.9 }
+    ]
+  }
+}

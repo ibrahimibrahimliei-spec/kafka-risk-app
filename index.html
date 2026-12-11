@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kafka Signals · Risk, Likvidasiya &amp; Kompaund Alətləri</title>
+<title>Kafka Signals · Risk, Likvidasiya, Kompaund &amp; Nəticələr</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -68,6 +68,39 @@
     background: linear-gradient(180deg, rgba(201,164,92,0.22), rgba(201,164,92,0.10));
     color: var(--gold); border-color: var(--gold-dim);
   }
+  .tab.tab-wide {
+    grid-column: 1 / -1;
+    border: 1px solid rgba(201,164,92,0.22);
+    background: rgba(201,164,92,0.05);
+    color: #d7be83;
+  }
+  .tab.tab-wide.active {
+    background: linear-gradient(180deg, rgba(201,164,92,0.26), rgba(201,164,92,0.11));
+    color: var(--gold); border-color: var(--gold);
+  }
+  .dropzone {
+    border: 1.5px dashed var(--gold-dim); border-radius: 11px;
+    background: rgba(201,164,92,0.04); padding: 14px 12px; text-align: center;
+    cursor: pointer; transition: all .18s ease; margin-bottom: 10px;
+  }
+  .dropzone:hover, .dropzone.drag {
+    border-color: var(--gold); background: rgba(201,164,92,0.11);
+  }
+  .dropzone .dz-title { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 3px; }
+  .dropzone .dz-sub { font-size: 11px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 2px 6px; border-radius: 5px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.2px;
+  }
+  .badge.short { background: var(--red-bg); color: var(--red); }
+  .badge.long  { background: var(--green-bg); color: var(--green); }
+  .badge.open  { background: rgba(201,164,92,0.15); color: var(--gold); }
+  .tg-link { color: var(--gold); text-decoration: none; font-weight: 700; font-size: 12px; }
+  .tg-link:hover { text-decoration: underline; }
+  .table-scroll { overflow-x: auto; }
+  .tr-empty {
+    text-align: center; padding: 18px 10px; color: var(--muted); font-size: 12.5px;
+  }
   .panel { display: none; }
   .panel.active { display: block; }
 
@@ -78,7 +111,7 @@
   .card-title {
     font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.9px;
     color: var(--gold); font-weight: 700; margin-bottom: 12px;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
   }
 
   .side-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 13px; }
@@ -210,6 +243,7 @@
     <button class="tab" id="nav-rec" onclick="switchTab('rec', this)">📉 İtkini Bərpa</button>
     <button class="tab" id="nav-liq" onclick="switchTab('liq', this)">💀 50x vs 2x</button>
     <button class="tab" id="nav-comp" onclick="switchTab('comp', this)">📈 Kompaund</button>
+    <button class="tab tab-wide" id="nav-track" onclick="switchTab('track', this)">📊 Açıq Nəticələr &amp; Arxiv</button>
   </div>
 
   <!-- ================= TAB 1: RISK & POSITION CALCULATOR (#71) ================= -->
@@ -622,6 +656,142 @@
     </div>
   </div>
 
+  <!-- ================= TAB 5: OPEN TRACK RECORD & ARCHIVE (C1) ================= -->
+  <div id="tab-track" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Açıq Nəticələr Paneli</span>
+        <span id="tr-updated-lbl" style="color:var(--muted);font-weight:500;text-transform:none;">@kafkasignals</span>
+      </div>
+
+      <div class="side-toggle" style="margin-bottom:10px;">
+        <button class="side-btn long active" id="tr-mode-live" onclick="setTrackMode('live')">📡 Canlı Kanal</button>
+        <button class="side-btn short" id="tr-mode-bench" onclick="setTrackMode('bench')">📜 7 İllik Etalon</button>
+      </div>
+
+      <!-- SUB-VIEW A: LIVE CHANNEL ARCHIVE -->
+      <div id="tr-view-live">
+        <div id="tr-status-banner" class="banner ok" style="margin-bottom:11px;">
+          <span>🕯</span>
+          <span id="tr-status-txt">Canlı kanal arxivi yüklənir...</span>
+        </div>
+
+        <div class="metrics">
+          <div class="metric accent">
+            <div class="k">Toplam Nəticə (R)</div>
+            <div class="v gold" id="tr-sum-r">0.0R</div>
+            <div class="sub" id="tr-avg-r">Ort: —</div>
+          </div>
+          <div class="metric safe-box">
+            <div class="k">Uğur Faizi (Win Rate)</div>
+            <div class="v green" id="tr-wr">—</div>
+            <div class="sub" id="tr-wl">0 qazanc · 0 stop</div>
+          </div>
+          <div class="metric">
+            <div class="k">Maks. Geriləmə (DD)</div>
+            <div class="v red" id="tr-dd">0.0R</div>
+            <div class="sub" id="tr-pf">Profit Factor: —</div>
+          </div>
+          <div class="metric">
+            <div class="k">Əməliyyat Sayı</div>
+            <div class="v" id="tr-cnt">0</div>
+            <div class="sub" id="tr-open-cnt">0 aktiv / gözləyir</div>
+          </div>
+        </div>
+
+        <div class="svg-box">
+          <div class="legend">
+            <span><span class="leg-dot" style="background:#c9a45c;"></span>Kumulyativ R Əyrisi</span>
+            <span style="margin-left:auto;" id="tr-eq-tag">Canlı Arxiv</span>
+          </div>
+          <svg id="tr-eq-chart" viewBox="0 0 460 165" width="100%" height="165"></svg>
+        </div>
+
+        <div class="svg-box" id="tr-mon-wrap" style="display:none;">
+          <div class="legend">
+            <span><span class="leg-dot" style="background:#26a69a;"></span>Müsbət Ay</span>
+            <span><span class="leg-dot" style="background:#ef5350;"></span>Mənfi Ay</span>
+          </div>
+          <svg id="tr-mon-chart" viewBox="0 0 460 120" width="100%" height="120"></svg>
+        </div>
+
+        <div class="dropzone" id="tr-dropzone" onclick="document.getElementById('tr-csv-input').click()">
+          <div class="dz-title">📁 Telegram /kanal arxiv CSV faylını yüklə</div>
+          <div class="dz-sub">Faylı buraya sürüşdür və ya kliklə — bütün hesablama yalnız sənin brauzerində gedir</div>
+          <input type="file" id="tr-csv-input" accept=".csv,text/csv" style="display:none;" onchange="handleArchiveFile(this.files[0])">
+        </div>
+
+        <div class="btn-row">
+          <button class="copy-btn secondary" id="tr-preview-btn" onclick="togglePreviewSample()">🧪 Nümunə Önizləmə</button>
+          <button class="copy-btn" id="tr-copy-btn" onclick="copyTrack()">📋 Xülasəni Kopyala</button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: 7-YEAR VERIFIED SYSTEM BENCHMARK -->
+      <div id="tr-view-bench" style="display:none;">
+        <div class="banner ok" style="margin-bottom:11px;">
+          <span>📜</span>
+          <span><b>7 İllik Sistem Etalonu (2020–2026):</b> Bütün komissiyalar çıxılmaqla yoxlanmış tarixi R performansı (mənfi illər daxil). Strategiya mexanizmi qorunur, yalnız yekun statistika açıqdır.</span>
+        </div>
+
+        <div class="metrics">
+          <div class="metric accent">
+            <div class="k">7 İllik Yekun (R)</div>
+            <div class="v gold" id="bm-sum-r">+438.7R</div>
+            <div class="sub" id="bm-cnt">2,154 yoxlanmış siqnal</div>
+          </div>
+          <div class="metric safe-box">
+            <div class="k">Müsbət İl Sayı</div>
+            <div class="v green" id="bm-pos-yrs">5 / 7 il</div>
+            <div class="sub" id="bm-wr">Uğur faizi: 50.3%</div>
+          </div>
+          <div class="metric">
+            <div class="k">Orta Nəticə / Treyd</div>
+            <div class="v green" id="bm-avg-r">+0.20R</div>
+            <div class="sub">1% risk = 1R standartı</div>
+          </div>
+          <div class="metric">
+            <div class="k">Maks. Tarixi DD</div>
+            <div class="v red" id="bm-dd">−45.4R</div>
+            <div class="sub" id="bm-sub-mod">LONG: 0/7 mənfi · DD −8.2R</div>
+          </div>
+        </div>
+
+        <div class="svg-box">
+          <div class="legend">
+            <span><span class="leg-dot" style="background:#c9a45c;"></span>Müsbət İl (R)</span>
+            <span><span class="leg-dot" style="background:#ef5350;"></span>Mənfi İl (R)</span>
+          </div>
+          <svg id="bm-year-chart" viewBox="0 0 460 175" width="100%" height="175"></svg>
+        </div>
+
+        <div class="banner warn" style="margin-bottom:0;">
+          <span>⚠️</span>
+          <span><b>Şəffaf Xəbərdarlıq:</b> Keçmiş tarixi nəticə gələcək qazanca zəmanət vermir. Sistem yalnız sabit 1% risk və aşağı leverage (2x Isolated) intizamı ilə işləyir.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="tr-table-card">
+      <div class="card-title">
+        <span>Siqnal Arxivi</span>
+        <span style="color:var(--muted);font-weight:500;text-transform:none;" id="tr-tbl-cnt">0 qeyd</span>
+      </div>
+      <div class="pills" style="margin-top:0;margin-bottom:10px;" id="tr-filter-pills">
+        <button class="pill active" onclick="setTrackFilter('all', this)">Hamısı</button>
+        <button class="pill" onclick="setTrackFilter('win', this)">✅ Qazanc</button>
+        <button class="pill" onclick="setTrackFilter('loss', this)">🛑 Zərər</button>
+        <button class="pill" onclick="setTrackFilter('open', this)">⏳ Açıq</button>
+      </div>
+      <div class="table-scroll">
+        <table class="ref">
+          <thead><tr><th>Tarix</th><th style="text-align:left;">Coin</th><th style="text-align:center;">Yön</th><th>Nəticə</th><th>Post</th></tr></thead>
+          <tbody id="tr-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <div class="quote">"Hiss yoxdur. Yalnız data, risk və səbir."</div>
     <div><a href="https://t.me/kafkasignals" target="_blank">@kafkasignals</a> · Maliyyə məsləhəti deyil, riyazi risk alətidir.</div>
@@ -674,6 +844,7 @@
     if (id === 'rec') calcRec();
     if (id === 'liq') runLiqSim(false);
     if (id === 'comp') calcComp();
+    if (id === 'track') renderTrackTab();
   }
 
   function highlightPill(el, v) {
@@ -851,6 +1022,7 @@
   function copyOrder() { copyText(lastSummary, 'copy-btn', '📋 Order Xülasəsini Kopyala'); }
   function copyLiq()   { copyText(lastLiqSummary, 'liq-copy-btn', '📋 Nəticəni Kopyala'); }
   function copyComp()  { copyText(lastCompSummary, 'comp-copy-btn', '📋 Planı Kopyala'); }
+  function copyTrack() { copyText(lastTrackSummary, 'tr-copy-btn', '📋 Xülasəni Kopyala'); }
 
   /* ================= TAB 2: RECOVERY ================= */
   function setLoss(v) {
@@ -1235,14 +1407,384 @@
     `;
   }
 
-  // Init all tabs + honor URL deep-link (?tab=risk|rec|liq|comp or #risk|#rec|#liq|#comp)
+  /* ================= TAB 5: OPEN TRACK RECORD (C1) ================= */
+  let trackMode = 'live';
+  let trackFilter = 'all';
+  let previewOn = false;
+  let lastTrackSummary = '';
+  let trackData = {
+    channel: '@kafkasignals',
+    channel_url: 'https://t.me/kafkasignals',
+    launch_date: '2026-12-10',
+    updated_at: '2026-12-12',
+    live_trades: [],
+    benchmark: {
+      period: '2020–2026',
+      summary: { total_trades: 2154, total_r: 438.7, avg_r: 0.204, win_rate_pct: 50.3, max_dd_r: -45.4, positive_years: 5, total_years: 7, long_module_note: 'LONG: 0/7 mənfi · DD −8.2R' },
+      yearly: [
+        { year: '2020', r: 9.3 }, { year: '2021', r: 73.6 }, { year: '2022', r: -0.3 },
+        { year: '2023', r: 51.1 }, { year: '2024', r: -22.6 }, { year: '2025', r: 169.7 }, { year: '2026', r: 157.9 }
+      ]
+    }
+  };
+  let loadedCsvTrades = null;
+
+  // Transparent preview sample (ONLY shown when user explicitly clicks "Nümunə Önizləmə")
+  const PREVIEW_SAMPLE_TRADES = [
+    { date: '2026-12-11 09:15', month: '2026-12', symbol: 'SOL',  side: 'SHORT', status: 'win',  r:  2.0, pct: '+19.8%', duration: '7 saat', msg_id: null },
+    { date: '2026-12-11 14:40', month: '2026-12', symbol: 'AVAX', side: 'SHORT', status: 'loss', r: -1.0, pct: '-10.2%', duration: '4 saat', msg_id: null },
+    { date: '2026-12-12 08:20', month: '2026-12', symbol: 'LINK', side: 'SHORT', status: 'win',  r:  2.0, pct: '+20.0%', duration: '11 saat', msg_id: null },
+    { date: '2026-12-13 18:10', month: '2026-12', symbol: 'ETH',  side: 'LONG',  status: 'win',  r:  2.0, pct: '+9.4%',  duration: '19 saat', msg_id: null },
+    { date: '2026-12-14 11:05', month: '2026-12', symbol: 'DOGE', side: 'SHORT', status: 'loss', r: -1.0, pct: '-10.1%', duration: '3 saat', msg_id: null },
+    { date: '2026-12-15 16:30', month: '2026-12', symbol: 'SUI',  side: 'SHORT', status: 'win',  r:  2.0, pct: '+19.9%', duration: '9 saat', msg_id: null },
+    { date: '2026-12-16 10:00', month: '2026-12', symbol: 'BTC',  side: 'LONG',  status: 'open', r:  null, pct: '',       duration: '',       msg_id: null }
+  ];
+
+  function setTrackMode(m) {
+    trackMode = m;
+    document.getElementById('tr-mode-live').classList.toggle('active', m === 'live');
+    document.getElementById('tr-mode-bench').classList.toggle('active', m === 'bench');
+    document.getElementById('tr-view-live').style.display = (m === 'live') ? 'block' : 'none';
+    document.getElementById('tr-view-bench').style.display = (m === 'bench') ? 'block' : 'none';
+    document.getElementById('tr-table-card').style.display = (m === 'live') ? 'block' : 'none';
+    renderTrackTab();
+  }
+
+  function setTrackFilter(f, btn) {
+    trackFilter = f;
+    document.querySelectorAll('#tr-filter-pills .pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderTrackTab();
+  }
+
+  function togglePreviewSample() {
+    previewOn = !previewOn;
+    if (previewOn) loadedCsvTrades = null;
+    document.getElementById('tr-preview-btn').textContent = previewOn ? '↩️ Canlıya Qayıt' : '🧪 Nümunə Önizləmə';
+    renderTrackTab();
+  }
+
+  function parseCsvText(raw) {
+    const text = raw.replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [], cell = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQ) {
+        if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(cell);
+          if (row.some(x => x.trim() !== '')) rows.push(row);
+          row = []; cell = '';
+        } else cell += ch;
+      }
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    if (rows.length < 2) return [];
+    const hdr = rows[0].map(h => h.trim().toLowerCase());
+    const idx = name => hdr.findIndex(h => h.includes(name));
+    const iT = idx('vaxt'), iK = idx('növ'), iS = idx('simvol'), iId = idx('msg_id'), iRep = idx('reply_to'), iOut = idx('nəticə'), iTxt = idx('mətn');
+    if (iK < 0 || iS < 0) return [];
+
+    const dataRows = rows.slice(1);
+    const repMap = {};
+    dataRows.forEach(r => {
+      const rep = (r[iRep] || '').trim();
+      if (rep) { (repMap[rep] = repMap[rep] || []).push(r[iTxt] || ''); }
+    });
+
+    const out = [];
+    dataRows.forEach(r => {
+      const kind = (r[iK] || '').trim().toLowerCase();
+      if (kind !== 'siqnal' && kind !== 'signal') return;
+      const sym = (r[iS] || '').trim().toUpperCase().replace(/USDT$/, '');
+      if (!sym) return;
+      const msgId = (r[iId] || '').trim();
+      const ts = (r[iT] || '').trim();
+      const oc = (r[iOut] || '').trim().toLowerCase();
+      const txt = (r[iTxt] || '') + ' ' + ((repMap[msgId] || []).join(' '));
+      const toks = oc.split(',').map(x => x.trim()).filter(Boolean);
+      if (toks.length && toks.every(x => x === 'expired')) return;
+
+      const mR = txt.match(/([+\-−]\s*\d+(?:\.\d+)?)\s*R\b/i);
+      const expR = mR ? parseFloat(mR[1].replace('−', '-').replace(/\s+/g, '')) : null;
+      let status = 'open', rVal = null;
+      const closed = toks.filter(x => x === 'tp2' || x === 'sl' || x === 'close');
+      if (closed.length) {
+        let sum = 0;
+        closed.forEach(t => { sum += (t === 'tp2' ? 2.0 : t === 'sl' ? -1.0 : (expR !== null ? expR : 0.5)); });
+        rVal = Math.round(sum * 100) / 100;
+        status = rVal > 0 ? 'win' : (rVal < 0 ? 'loss' : 'be');
+      }
+      const mPct = txt.match(/([+\-−]\d+(?:\.\d+)?%)/);
+      const mDur = txt.match(/(\d+\s*saat(?:\s*\d+\s*dəq)?|\d+\s*dəq|\d+\s*gün)/i);
+      const side = (txt.toUpperCase().includes('LONG') || txt.includes('🟢')) ? 'LONG' : 'SHORT';
+      out.push({
+        date: ts.slice(0, 16), month: ts.slice(0, 7), symbol: sym, side, status, r: rVal,
+        pct: mPct ? mPct[1].replace('−', '-') : '', duration: mDur ? mDur[1] : '',
+        msg_id: /^\d+$/.test(msgId) ? parseInt(msgId, 10) : null
+      });
+    });
+    return out.sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  function handleArchiveFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const parsed = parseCsvText(String(ev.target.result || ''));
+      if (!parsed.length) {
+        const b = document.getElementById('tr-status-banner');
+        b.className = 'banner bad';
+        document.getElementById('tr-status-txt').textContent = '⚠️ CSV faylında uyğun siqnal sətri tapılmadı. Botdan "/kanal arxiv" ilə endirilmiş faylı seçin.';
+        return;
+      }
+      previewOn = false;
+      document.getElementById('tr-preview-btn').textContent = '🧪 Nümunə Önizləmə';
+      loadedCsvTrades = parsed;
+      setTrackMode('live');
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function renderTrackTab() {
+    document.getElementById('tr-updated-lbl').textContent = `${trackData.channel || '@kafkasignals'} · ${trackData.updated_at || ''}`;
+    renderBenchmark();
+
+    const activeTrades = loadedCsvTrades || (previewOn ? PREVIEW_SAMPLE_TRADES : (trackData.live_trades || []));
+    const closed = activeTrades.filter(t => t.status !== 'open' && typeof t.r === 'number');
+    const openCnt = activeTrades.filter(t => t.status === 'open').length;
+
+    const b = document.getElementById('tr-status-banner');
+    const bt = document.getElementById('tr-status-txt');
+    if (loadedCsvTrades) {
+      b.className = 'banner ok';
+      bt.textContent = `📁 Lokal CSV yükləndi: ${closed.length} bağlı + ${openCnt} açıq siqnal hesablandı (məlumat yalnız brauzerindədir).`;
+    } else if (previewOn) {
+      b.className = 'banner warn';
+      bt.textContent = `🧪 DİZAYN ÖNİZLƏMƏSİ — bu nümunə sətirlər real @kafkasignals nəticəsi DEYİL. Real arxiv üçün /kanal arxiv CSV faylını yükləyin.`;
+    } else if (activeTrades.length === 0) {
+      b.className = 'banner ok';
+      bt.textContent = `🟢 @kafkasignals kanalı ${trackData.launch_date || '2026-12-10'} tarixində işə düşüb. İlk bağlanan canlı siqnallar /kanal arxiv exportu ilə buraya dərc ediləcək. Hazırda "7 İllik Etalon"a baxa və ya CSV yükləyə bilərsən.`;
+    } else {
+      b.className = 'banner ok';
+      bt.textContent = `✅ Canlı @kafkasignals arxivi: ${closed.length} bağlı + ${openCnt} açıq ictimai siqnal (0 gizli əməliyyat).`;
+    }
+
+    let sumR = 0, peak = 0, maxDD = 0, posSum = 0, negSum = 0, wins = 0, losses = 0;
+    const eqPts = [0];
+    const monMap = {};
+    closed.forEach(t => {
+      sumR += t.r;
+      eqPts.push(sumR);
+      if (sumR > peak) peak = sumR;
+      if (sumR - peak < maxDD) maxDD = sumR - peak;
+      if (t.r > 0) { wins++; posSum += t.r; }
+      else if (t.r < 0) { losses++; negSum += -t.r; }
+      const ym = t.month || (t.date || '').slice(0, 7) || 'Digər';
+      monMap[ym] = (monMap[ym] || 0) + t.r;
+    });
+
+    const nCl = closed.length;
+    const avgR = nCl ? sumR / nCl : 0;
+    const wr = nCl ? (wins / nCl) * 100 : 0;
+    const pf = negSum > 1e-6 ? (posSum / negSum) : (posSum > 0 ? 9.9 : 0);
+
+    const sumEl = document.getElementById('tr-sum-r');
+    sumEl.textContent = (sumR >= 0 ? '+' : '−') + Math.abs(sumR).toFixed(1) + 'R';
+    sumEl.className = 'v ' + (nCl === 0 ? 'gold' : (sumR >= 0 ? 'green' : 'red'));
+    document.getElementById('tr-avg-r').textContent = nCl ? `Ort: ${avgR >= 0 ? '+' : '−'}${Math.abs(avgR).toFixed(2)}R / treyd` : 'Gözlənilir';
+    document.getElementById('tr-wr').textContent = nCl ? wr.toFixed(1) + '%' : '—';
+    document.getElementById('tr-wl').textContent = `${wins} qazanc · ${losses} stop`;
+    document.getElementById('tr-dd').textContent = (maxDD < 0 ? '−' : '') + Math.abs(maxDD).toFixed(1) + 'R';
+    document.getElementById('tr-pf').textContent = nCl ? `Profit Factor: ${pf.toFixed(2)}` : 'Profit Factor: —';
+    document.getElementById('tr-cnt').textContent = String(nCl);
+    document.getElementById('tr-open-cnt').textContent = `${openCnt} aktiv / gözləyir`;
+    document.getElementById('tr-eq-tag').textContent = previewOn ? 'Nümunə Önizləmə' : (loadedCsvTrades ? 'Yüklənmiş CSV' : 'Canlı Arxiv');
+
+    drawEquitySvg(eqPts);
+    const months = Object.keys(monMap).sort();
+    const monWrap = document.getElementById('tr-mon-wrap');
+    if (months.length >= 1) {
+      monWrap.style.display = 'block';
+      drawBarSvg('tr-mon-chart', months.map(m => ({ label: m.slice(2), r: monMap[m] })), 120);
+    } else {
+      monWrap.style.display = 'none';
+    }
+
+    const filtered = activeTrades.slice().reverse().filter(t => trackFilter === 'all' || t.status === trackFilter);
+    document.getElementById('tr-tbl-cnt').textContent = `${filtered.length} qeyd`;
+    const tbody = document.getElementById('tr-table-body');
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="tr-empty">Hələ bu filtrdə bağlı ictimai siqnal yoxdur. İlk nəticələr gəldikcə burada görünəcək.</td></tr>`;
+    } else {
+      tbody.innerHTML = filtered.slice(0, 80).map(t => {
+        const sc = t.side === 'LONG' ? 'long' : 'short';
+        let resHtml = `<span class="badge open">⏳ Açıq</span>`;
+        if (t.status === 'win') resHtml = `<span style="color:#26a69a;font-weight:700;">+${t.r.toFixed(1)}R</span>${t.pct ? `<div style="font-size:10px;color:var(--muted);">${t.pct}</div>` : ''}`;
+        else if (t.status === 'loss') resHtml = `<span style="color:#ef5350;font-weight:700;">−${Math.abs(t.r).toFixed(1)}R</span>`;
+        else if (t.status === 'be') resHtml = `<span style="color:var(--muted);font-weight:700;">0.0R</span>`;
+        const linkHtml = t.msg_id
+          ? `<a class="tg-link" href="${trackData.channel_url || 'https://t.me/kafkasignals'}/${t.msg_id}" target="_blank">↗ #${t.msg_id}</a>`
+          : `<span style="color:var(--muted);font-size:11px;">—</span>`;
+        return `<tr>
+          <td style="font-size:11px;color:var(--muted);white-space:nowrap;">${(t.date || '').slice(5, 16)}</td>
+          <td style="font-weight:700;text-align:left;">#${t.symbol}</td>
+          <td style="text-align:center;"><span class="badge ${sc}">${t.side}</span></td>
+          <td>${resHtml}</td>
+          <td>${linkHtml}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    lastTrackSummary = nCl
+      ? [
+          `📊 KAFKA AÇIQ NƏTİCƏLƏR (${previewOn ? 'ÖNİZLƏMƏ' : '@kafkasignals'})`,
+          `Bağlı əməliyyat: ${nCl} (${wins} qazanc / ${losses} stop) · Açıq: ${openCnt}`,
+          `Toplam: ${sumR >= 0 ? '+' : '−'}${Math.abs(sumR).toFixed(1)}R · Win Rate: ${wr.toFixed(1)}% · Maks DD: −${Math.abs(maxDD).toFixed(1)}R`,
+          `— @kafkasignals (bütün qeydlər açıq arxivdə)`
+        ].join('\n')
+      : `📊 @kafkasignals — Açıq Nəticələr Paneli\n7 İllik Sistem Etalonu (2020–2026): +${trackData.benchmark.summary.total_r.toFixed(1)}R (${trackData.benchmark.summary.positive_years}/${trackData.benchmark.summary.total_years} müsbət il)\nCanlı kanal arxivi yeniləndikcə burada görünür.`;
+  }
+
+  function renderBenchmark() {
+    const bm = trackData.benchmark;
+    if (!bm || !bm.summary) return;
+    const s = bm.summary;
+    document.getElementById('bm-sum-r').textContent = `+${s.total_r.toFixed(1)}R`;
+    document.getElementById('bm-cnt').textContent = `${s.total_trades.toLocaleString('en-US')} yoxlanmış siqnal`;
+    document.getElementById('bm-pos-yrs').textContent = `${s.positive_years} / ${s.total_years || (bm.yearly || []).length} il`;
+    document.getElementById('bm-wr').textContent = `Uğur faizi: ${s.win_rate_pct.toFixed(1)}%`;
+    document.getElementById('bm-avg-r').textContent = `+${s.avg_r.toFixed(2)}R`;
+    document.getElementById('bm-dd').textContent = `−${Math.abs(s.max_dd_r).toFixed(1)}R`;
+    if (s.long_module_note) document.getElementById('bm-sub-mod').textContent = s.long_module_note;
+    drawBarSvg('bm-year-chart', (bm.yearly || []).map(x => ({ label: x.year, r: x.r })), 175);
+  }
+
+  function drawEquitySvg(pts) {
+    const svg = document.getElementById('tr-eq-chart');
+    const W = 460, H = 165, padL = 44, padR = 16, padT = 16, padB = 24;
+    if (pts.length <= 1) {
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${H/2}" x2="${W-padR}" y2="${H/2}" stroke="#262d38" stroke-dasharray="4,4"/>
+        <text x="${W/2}" y="${H/2 - 6}" fill="#8f96a3" font-size="11.5" text-anchor="middle">Bağlı canlı siqnallar əlavə olunduqca</text>
+        <text x="${W/2}" y="${H/2 + 12}" fill="#c9a45c" font-size="11.5" font-weight="700" text-anchor="middle">Kumulyativ R əyrisi burada avtomatik çəkiləcək</text>
+      `;
+      return;
+    }
+    const minY = Math.min(0, ...pts) - 0.8;
+    const maxY = Math.max(2, ...pts) + 0.8;
+    const spanY = Math.max(1, maxY - minY);
+    const xOf = i => padL + (i / (pts.length - 1)) * (W - padL - padR);
+    const yOf = v => H - padB - ((v - minY) / spanY) * (H - padT - padB);
+    const d = pts.map((v, i) => (i === 0 ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(v).toFixed(1)).join(' ');
+    const y0 = yOf(0);
+    const areaD = d + ` L${xOf(pts.length - 1).toFixed(1)},${y0.toFixed(1)} L${xOf(0).toFixed(1)},${y0.toFixed(1)} Z`;
+    const lastV = pts[pts.length - 1];
+    const lineCol = lastV >= 0 ? '#c9a45c' : '#ef5350';
+    const yTicks = [minY, 0, maxY];
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="trFill" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${lineCol}" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="${lineCol}" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      ${yTicks.map(v => `
+        <line x1="${padL}" y1="${yOf(v)}" x2="${W - padR}" y2="${yOf(v)}" stroke="${v === 0 ? '#3a4252' : '#232a35'}" stroke-dasharray="${v === 0 ? '0' : '3,3'}"/>
+        <text x="${padL - 6}" y="${yOf(v) + 3.5}" fill="#8f96a3" font-size="9.5" text-anchor="end">${v >= 0 ? '+' : ''}${v.toFixed(0)}R</text>
+      `).join('')}
+      <path d="${areaD}" fill="url(#trFill)"/>
+      <path d="${d}" fill="none" stroke="${lineCol}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${xOf(pts.length - 1)}" cy="${yOf(lastV)}" r="4.5" fill="${lineCol}" stroke="#111418" stroke-width="1.5"/>
+      <text x="${Math.max(padL + 30, xOf(pts.length - 1) - 6)}" y="${Math.max(14, yOf(lastV) - 8)}" fill="${lineCol}" font-size="10.5" font-weight="700" text-anchor="end">${lastV >= 0 ? '+' : '−'}${Math.abs(lastV).toFixed(1)}R</text>
+    `;
+  }
+
+  function drawBarSvg(svgId, items, H) {
+    const svg = document.getElementById(svgId);
+    const W = 460, padL = 44, padR = 14, padT = 22;
+    if (!items.length) { svg.innerHTML = ''; return; }
+    const vals = items.map(x => x.r);
+    const hasNeg = vals.some(v => v < 0);
+    const padB = hasNeg ? 36 : 24;
+    const minY = hasNeg ? Math.min(...vals) * 1.45 - 8 : 0;
+    const maxY = Math.max(1, ...vals) * 1.15;
+    const spanY = Math.max(1, maxY - minY);
+    const yOf = v => H - padB - ((v - minY) / spanY) * (H - padT - padB);
+    const y0 = yOf(0);
+    const usableW = W - padL - padR;
+    const step = usableW / items.length;
+    const bw = Math.min(44, Math.max(14, step * 0.58));
+    const fmtBar = v => {
+      const a = Math.abs(v);
+      const s = (a > 0 && a < 1) ? a.toFixed(1) : a.toFixed(0);
+      return (v >= 0 ? '+' : '−') + s + 'R';
+    };
+
+    svg.innerHTML = `
+      <line x1="${padL}" y1="${y0}" x2="${W - padR}" y2="${y0}" stroke="#3a4252" stroke-width="1.2"/>
+      <text x="${padL - 6}" y="${y0 + 3.5}" fill="#8f96a3" font-size="9.5" text-anchor="end">0R</text>
+      <text x="${padL - 6}" y="${yOf(maxY) + 3.5}" fill="#8f96a3" font-size="9.5" text-anchor="end">+${maxY.toFixed(0)}R</text>
+      ${items.map((it, i) => {
+        const cx = padL + step * i + step / 2;
+        const yv = yOf(it.r);
+        const top = Math.min(y0, yv);
+        const bh = Math.max(2, Math.abs(y0 - yv));
+        const col = it.r >= 0 ? (svgId === 'bm-year-chart' ? '#c9a45c' : '#26a69a') : '#ef5350';
+        const txtCol = it.r >= 0 ? col : '#ff9a98';
+        const lblY = it.r >= 0 ? Math.max(13, top - 5) : (top + bh + 12);
+        return `
+          <rect x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${col}" opacity="0.88"/>
+          <text x="${cx.toFixed(1)}" y="${lblY.toFixed(1)}" fill="${txtCol}" font-size="9.5" font-weight="700" text-anchor="middle">${fmtBar(it.r)}</text>
+          <text x="${cx.toFixed(1)}" y="${H - 7}" fill="#8f96a3" font-size="9.5" text-anchor="middle">${it.label}</text>
+        `;
+      }).join('')}
+    `;
+  }
+
+  // Drag & drop setup for CSV zone
+  (function initDropzone() {
+    const dz = document.getElementById('tr-dropzone');
+    if (!dz) return;
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+    dz.addEventListener('drop', e => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleArchiveFile(f);
+    });
+  })();
+
+  // Auto-load track_record.json when served over HTTP(S)
+  fetch('./track_record.json', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (d && typeof d === 'object') {
+        trackData = Object.assign({}, trackData, d);
+        renderTrackTab();
+      }
+    })
+    .catch(() => {});
+
+  // Init all tabs + honor URL deep-link (?tab=risk|rec|liq|comp|track or #track)
   calcRisk();
   calcRec();
   runLiqSim(false);
   calcComp();
+  renderTrackTab();
   try {
-    const q = new URLSearchParams(window.location.search).get('tab') || (window.location.hash || '').replace(/^#/, '');
-    if (q && ['risk', 'rec', 'liq', 'comp'].includes(q)) switchTab(q, null);
+    const sp = new URLSearchParams(window.location.search);
+    const q = sp.get('tab') || (window.location.hash || '').replace(/^#/, '');
+    if (q && ['risk', 'rec', 'liq', 'comp', 'track'].includes(q)) switchTab(q, null);
+    if (sp.get('view') === 'bench') setTrackMode('bench');
+    if (sp.get('preview') === '1' && !previewOn) togglePreviewSample();
   } catch (e) {}
 </script>
 </body>
