@@ -3,9 +3,76 @@
   "channel": "@kafkasignals",
   "channel_url": "https://t.me/kafkasignals",
   "launch_date": "2026-12-10",
-  "updated_at": "2026-12-12 02:20 (+04)",
-  "source": "Telegram /kanal arxiv",
-  "live_trades": [],
+  "updated_at": "2026-12-12 19:27 (+04)",
+  "source": "Kafka bot (avtomatik)",
+  "live_trades": [
+    {
+      "date": "2026-12-11 09:34",
+      "month": "2026-12",
+      "symbol": "EVAA",
+      "side": "SHORT",
+      "status": "win",
+      "r": 2.0,
+      "pct": "+19.9%",
+      "duration": "4 saat 26 dəq",
+      "msg_id": 18
+    },
+    {
+      "date": "2026-12-11 12:25",
+      "month": "2026-12",
+      "symbol": "EDEN",
+      "side": "SHORT",
+      "status": "win",
+      "r": 2.0,
+      "pct": "+19.8%",
+      "duration": "4 saat 36 dəq",
+      "msg_id": 17
+    },
+    {
+      "date": "2026-12-11 13:50",
+      "month": "2026-12",
+      "symbol": "POWER",
+      "side": "SHORT",
+      "status": "win",
+      "r": 2.0,
+      "pct": "+20.1%",
+      "duration": "2 saat 10 dəq",
+      "msg_id": 8
+    },
+    {
+      "date": "2026-12-12 09:45",
+      "month": "2026-12",
+      "symbol": "EDEN",
+      "side": "SHORT",
+      "status": "win",
+      "r": 2.0,
+      "pct": "+20.0%",
+      "duration": "9 saat 16 dəq",
+      "msg_id": 17
+    },
+    {
+      "date": "2026-12-12 13:10",
+      "month": "2026-12",
+      "symbol": "RIVER",
+      "side": "SHORT",
+      "status": "open",
+      "r": null,
+      "pct": "",
+      "duration": "",
+      "msg_id": 36
+    },
+    {
+      "date": "2026-12-12 15:35",
+      "month": "2026-12",
+      "symbol": "POWER",
+      "side": "SHORT",
+      "status": "open",
+      "r": null,
+      "pct": "",
+      "duration": "",
+      "msg_id": 38
+    }
+  ],
   "benchmark": {
     "period": "2020–2026",
     "note": "Komissiya çıxılmaqla 7 illik yoxlanmış tarixi R etalonu (Modul A SHORT + Modul B LONG). Keçmiş nəticə gələcək zəmanəti deyil.",
@@ -20,13 +87,34 @@
       "long_module_note": "Modul B (LONG): +79.2R · 0/7 mənfi il · DD −8.2R"
     },
     "yearly": [
-      { "year": "2020", "r": 9.3 },
-      { "year": "2021", "r": 73.6 },
-      { "year": "2022", "r": -0.3 },
-      { "year": "2023", "r": 51.1 },
-      { "year": "2024", "r": -22.6 },
-      { "year": "2025", "r": 169.7 },
-      { "year": "2026", "r": 157.9 }
+      {
+        "year": "2020",
+        "r": 9.3
+      },
+      {
+        "year": "2021",
+        "r": 73.6
+      },
+      {
+        "year": "2022",
+        "r": -0.3
+      },
+      {
+        "year": "2023",
+        "r": 51.1
+      },
+      {
+        "year": "2024",
+        "r": -22.6
+      },
+      {
+        "year": "2025",
+        "r": 169.7
+      },
+      {
+        "year": "2026",
+        "r": 157.9
+      }
     ]
   }
 }
