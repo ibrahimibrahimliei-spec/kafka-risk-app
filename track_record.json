@@ -3,7 +3,7 @@
   "channel": "@kafkasignals",
   "channel_url": "https://t.me/kafkasignals",
   "launch_date": "2026-12-10",
-  "updated_at": "2026-12-17 15:45 (+04)",
+  "updated_at": "2026-12-17 22:46 (+04)",
   "source": "Kafka bot (avtomatik)",
   "live_trades": [
     {
@@ -132,10 +132,10 @@
       "month": "2026-12",
       "symbol": "INIT",
       "side": "SHORT",
-      "status": "open",
-      "r": null,
+      "status": "loss",
+      "r": -1.32,
       "pct": "",
-      "duration": "",
+      "duration": "12 saat 36 dəq",
       "msg_id": 71
     }
   ],
