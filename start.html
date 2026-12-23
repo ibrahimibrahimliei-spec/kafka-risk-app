@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kafka Signals · Data, risk və səbir</title>
+<meta name="description" content="Kripto futures üçün pulsuz risk alətləri, mini-kurs və nəticələri açıq siqnal kanalı.">
+<meta property="og:title" content="Kafka Signals">
+<meta property="og:description" content="Data, risk və səbir · AZ / TR / EN">
+<meta property="og:image" content="https://ibrahimibrahimliei-spec.github.io/kafka-risk-app/logo.png">
+<style>
+  :root { --bg: #111418; --card: #181d24; --gold: #c9a45c; --green: #26a69a; --txt: #e6e2d8; --muted: #9aa1ad; --line: #262d38; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--txt); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 36px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .flags { display: flex; justify-content: flex-end; gap: 4px; }
+  .flag { border: 0; background: none; padding: 8px 5px; cursor: pointer; line-height: 0; opacity: .45; }
+  .flag svg { width: 30px; height: 20px; border-radius: 3px; display: block; }
+  .flag.on { opacity: 1; }
+  .flag.on svg { outline: 1.5px solid var(--gold); outline-offset: 2px; }
+  .hero { text-align: center; padding: 6px 0 22px; }
+  .hero img { width: 104px; height: 104px; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; color: var(--gold); font-weight: 700; }
+  h1 { font-size: 32px; line-height: 1.15; margin: 8px 0 8px; }
+  h2 { font-size: 20px; margin: 30px 0 4px; }
+  .hero p { color: var(--txt); max-width: 34ch; margin: 0 auto; text-wrap: balance; }
+  .btn { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 13px 16px; margin-bottom: 9px; text-decoration: none; color: var(--txt); }
+  .btn b { font-size: 16px; } .btn span { color: var(--muted); font-size: 13px; }
+  .btn.main { background: var(--gold); border-color: var(--gold); color: #111418; }
+  .btn.main span { color: #3a2f18; }
+  .btn:active { transform: scale(.985); }
+  .note { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; align-items: center; }
+  .tr b { font-size: 16px; } .tr small { color: var(--muted); font-size: 12.5px; display: block; }
+  .tr .p { color: var(--green); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; text-align: right; }
+  .all { display: inline-block; color: var(--gold); font-weight: 600; margin-top: 12px; text-decoration: none; }
+  ul { list-style: none; } li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 28px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="flags" id="flags"></div>
+  <div class="hero">
+    <img src="logo.png" alt="Kafka Signals">
+    <h1>Kafka Signals</h1>
+    <p>Hiss yoxdur. Yalnız data, risk və səbir.</p>
+  </div>
+
+  <a class="btn main" href="https://t.me/kafkasignals"><b>Telegram kanalı</b><span>Siqnallar və nəticələr, pulsuz</span></a>
+  <a class="btn" href="https://t.me/lbank_signalbot?start=web"><b>Telegram botu</b><span>7 dərslik mini-kurs, risk bələdçisi, bazarın vəziyyəti</span></a>
+  <a class="btn" id="calc" href="index.html?tab=risk"><b>Risk kalkulyatoru</b><span>Mövqe ölçünü 3 saniyədə hesabla</span></a>
+
+  <section id="wins" hidden>
+    <h2>Uğurlu treydlər</h2>
+    <p class="note" id="sum"></p>
+    <div id="list"></div>
+    <a class="all" id="all" href="index.html?tab=track">Bütün nəticələrə bax →</a>
+  </section>
+
+  <h2>Necə işləyirik</h2>
+  <ul>
+    <li>Hər əməliyyatda balansın yalnız 1%-i riskdədir.</li>
+    <li>Giriş, stop və hədəf əvvəlcədən yazılır.</li>
+    <li>Heç kimdən pul almırıq və hesab idarə etmirik.</li>
+  </ul>
+  <footer>Maliyyə məsləhəti deyil. Kripto futures yüksək risklidir, keçmiş nəticə gələcək qazanca zəmanət vermir.</footer>
+</div>
+<script>
+window.KAFKA_DICT = [
+  ['Kafka Signals · Data, risk və səbir', 'Kafka Signals · Veri, risk ve sabır', 'Kafka Signals · Data, risk and patience'],
+  ['Hiss yoxdur. Yalnız data, risk və səbir.', 'His yok. Yalnızca veri, risk ve sabır.', 'No emotions. Only data, risk and patience.'],
+  ['Telegram kanalı', 'Telegram kanalı', 'Telegram channel'],
+  ['Siqnallar və nəticələr, pulsuz', 'Sinyaller ve sonuçlar, ücretsiz', 'Signals and results, free'],
+  ['Telegram botu', 'Telegram botu', 'Telegram bot'],
+  ['7 dərslik mini-kurs, risk bələdçisi, bazarın vəziyyəti', '7 derslik mini kurs, risk rehberi, piyasa durumu', '7-lesson mini-course, risk guide, market status'],
+  ['Risk kalkulyatoru', 'Risk hesaplayıcı', 'Risk calculator'],
+  ['Mövqe ölçünü 3 saniyədə hesabla', 'Pozisyon boyutunu 3 saniyede hesapla', 'Work out your position size in 3 seconds'],
+  ['Uğurlu treydlər', 'Başarılı işlemler', 'Successful trades'],
+  ['{} tarixindən bəri {} bağlanmış treydin {} dənəsi hədəfə çatıb. Son uğurlular:', '{} tarihinden bu yana kapanan {} işlemin {} tanesi hedefe ulaştı. Son başarılılar:', 'Since {}, {3} of {2} closed trades ended in profit. The latest ones:'],
+  ['Bütün nəticələrə bax →', 'Tüm sonuçlara bak →', 'See all results →'],
+  ['Necə işləyirik', 'Nasıl çalışıyoruz', 'How we work'],
+  ['Hər əməliyyatda balansın yalnız 1%-i riskdədir.', "Her işlemde bakiyenin yalnızca %1'i risktedir.", 'Only 1% of the balance is at risk in each trade.'],
+  ['Giriş, stop və hədəf əvvəlcədən yazılır.', 'Giriş, stop ve hedef önceden yazılır.', 'Entry, stop and target are written in advance.'],
+  ['Heç kimdən pul almırıq və hesab idarə etmirik.', 'Kimseden para almıyoruz ve hesap yönetmiyoruz.', 'We take no money from anyone and manage no accounts.'],
+  ['Maliyyə məsləhəti deyil. Kripto futures yüksək risklidir, keçmiş nəticə gələcək qazanca zəmanət vermir.', 'Finansal tavsiye değildir. Kripto vadeli işlemler yüksek risklidir, geçmiş sonuçlar gelecekteki kazancı garanti etmez.', 'Not financial advice. Crypto futures are high risk and past results do not guarantee future profit.'],
+  ['{} · {} gün {} saat', '{} · {} gün {} saat', '{} · {} d {} h'],
+  ['{} · {} saat {} dəq', '{} · {} saat {} dk', '{} · {} h {} min'],
+  ['{} · {} saat', '{} · {} saat', '{} · {} h'], ['{} · {} gün', '{} · {} gün', '{} · {} d'], ['{} · {} dəq', '{} · {} dk', '{} · {} min']
+];
+</script>
+<script src="i18n.js"></script>
+<script>
+  KafkaLang.start();
+  document.getElementById('calc').href += '&lang=' + KafkaLang.lang;
+  document.getElementById('all').href += '&lang=' + KafkaLang.lang;
+  // Son uğurlu treydlər track_record.json-dan avtomatik gəlir (bot yeniləyir)
+  fetch('track_record.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    var cl = (d.live_trades || []).filter(function (t) { return typeof t.r === 'number'; });
+    var win = cl.filter(function (t) { return t.status === 'win' && t.pct; });
+    if (!win.length) return;
+    var el = function (tag, txt, cls) { var e = document.createElement(tag); e.textContent = txt; if (cls) e.className = cls; return e; };
+    var day = function (s) { return s.slice(8, 10) + '.' + s.slice(5, 7); };
+    document.getElementById('sum').textContent = day(d.launch_date) + ' tarixindən bəri ' + cl.length + ' bağlanmış treydin ' + cl.filter(function (t) { return t.r > 0; }).length + ' dənəsi hədəfə çatıb. Son uğurlular:';
+    win.slice(-6).reverse().forEach(function (t) {
+      var a = document.createElement(t.msg_id ? 'a' : 'div'), l = document.createElement('div');
+      a.className = 'tr';
+      if (t.msg_id) a.href = d.channel_url + '/' + Number(t.msg_id);
+      l.appendChild(el('b', t.symbol + ' ' + t.side));
+      l.appendChild(el('small', day(t.date) + (t.duration ? ' · ' + t.duration : '')));
+      a.appendChild(l); a.appendChild(el('div', t.pct, 'p'));
+      document.getElementById('list').appendChild(a);
+    });
+    document.getElementById('wins').hidden = false;
+  }).catch(function () {});
+</script>
+</body>
+</html>
