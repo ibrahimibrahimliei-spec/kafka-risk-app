@@ -8,3 +8,9 @@
   - Tab 4 (`#78` \$100 Kompaund): `https://ibrahimibrahimliei-spec.github.io/kafka-risk-app/?tab=comp`
 - **Public Repo:** `ibrahimibrahimliei-spec/kafka-risk-app` (`main`)
 - **Texniki özəlliklər:** Tək fayl (`index.html`, backend yox, tracker yox, Telegram Mini App `telegram-web-app.js` hazır, 0 strategiya sızması).
+
+## 3 dil və açılış səhifəsi (2026-12-24)
+
+- **TikTok bio linki:** `https://ibrahimibrahimliei-spec.github.io/kafka-risk-app/start.html` (türkcə: `?lang=tr`, ingiliscə: `?lang=en`)
+- `i18n.js`: bütün mətnlərin AZ / TR / EN lüğəti. `index.html` azərbaycanca yazılır; yeni mətn əlavə edəndə lüğətə də sətir əlavə et.
+- `go.html?s=homeusdt`: LBank tətbiqini birbaşa açan yönləndirmə (botdakı "Açılmadısa" düyməsi).

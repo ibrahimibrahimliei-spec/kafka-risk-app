@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>LBank · Kafka Signals</title>
+<style>
+  body { background: #111418; color: #e6e2d8; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }
+  h1 { font-family: Georgia, serif; color: #c9a45c; font-size: 24px; margin: 0 0 6px; }
+  p { color: #8f96a3; font-size: 14px; line-height: 1.5; margin: 0 0 18px; }
+  a { display: block; border-radius: 12px; padding: 16px; font-weight: 700; text-decoration: none; margin-bottom: 10px; }
+  #app { background: #c9a45c; color: #111418; font-size: 17px; }
+  #web { border: 1px solid #262d38; color: #e6e2d8; font-size: 14px; }
+</style>
+</head>
+<body>
+<div style="max-width:360px;width:100%">
+  <h1 id="t">LBank</h1>
+  <p id="m">LBank tətbiqi açılmadısa, aşağıdakı düyməyə bas.</p>
+  <a id="app">📱 LBank tətbiqində aç</a>
+  <a id="web">🌐 Brauzerdə aç</a>
+</div>
+<script>
+  // Botdakı "Açılmadısa" düyməsi: LBank tətbiqini birbaşa açır (Android intent). Yalnız coin adı oxunur.
+  var s = (new URLSearchParams(location.search).get('s') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24) || 'btcusdt';
+  if (!/usdt$/.test(s)) s += 'usdt';
+  var web = 'https://www.lbank.com/futures/' + s, droid = /android/i.test(navigator.userAgent);
+  var app = droid ? 'intent://www.lbank.com/futures/' + s + '#Intent;scheme=https;package=com.superchain.lbankgoogle;S.browser_fallback_url=' + encodeURIComponent(web) + ';end' : web;
+  document.getElementById('t').textContent = s.replace(/usdt$/, '').toUpperCase() + ' · LBank';
+  document.getElementById('app').href = app;
+  document.getElementById('web').href = web;
+  if (droid) location.href = app;
+</script>
+</body>
+</html>
