@@ -730,7 +730,6 @@
         </div>
 
         <div class="btn-row">
-          <button class="copy-btn secondary" id="tr-preview-btn" onclick="togglePreviewSample()">🧪 Nümunə Önizləmə</button>
           <button class="copy-btn" id="tr-copy-btn" onclick="copyTrack()">📋 Xülasəni Kopyala</button>
         </div>
       </div>
@@ -1419,7 +1418,6 @@
   /* ================= TAB 5: OPEN TRACK RECORD (C1) ================= */
   let trackMode = 'live';
   let trackFilter = 'all';
-  let previewOn = false;
   let lastTrackSummary = '';
   let trackData = {
     channel: '@kafkasignals',
@@ -1438,17 +1436,6 @@
   };
   let loadedCsvTrades = null;
 
-  // Transparent preview sample (ONLY shown when user explicitly clicks "Nümunə Önizləmə")
-  const PREVIEW_SAMPLE_TRADES = [
-    { date: '2026-12-11 09:15', month: '2026-12', symbol: 'SOL',  side: 'SHORT', status: 'win',  r:  2.0, pct: '+19.8%', duration: '7 saat', msg_id: null },
-    { date: '2026-12-11 14:40', month: '2026-12', symbol: 'AVAX', side: 'SHORT', status: 'loss', r: -1.0, pct: '-10.2%', duration: '4 saat', msg_id: null },
-    { date: '2026-12-12 08:20', month: '2026-12', symbol: 'LINK', side: 'SHORT', status: 'win',  r:  2.0, pct: '+20.0%', duration: '11 saat', msg_id: null },
-    { date: '2026-12-13 18:10', month: '2026-12', symbol: 'ETH',  side: 'LONG',  status: 'win',  r:  2.0, pct: '+9.4%',  duration: '19 saat', msg_id: null },
-    { date: '2026-12-14 11:05', month: '2026-12', symbol: 'DOGE', side: 'SHORT', status: 'loss', r: -1.0, pct: '-10.1%', duration: '3 saat', msg_id: null },
-    { date: '2026-12-15 16:30', month: '2026-12', symbol: 'SUI',  side: 'SHORT', status: 'win',  r:  2.0, pct: '+19.9%', duration: '9 saat', msg_id: null },
-    { date: '2026-12-16 10:00', month: '2026-12', symbol: 'BTC',  side: 'LONG',  status: 'open', r:  null, pct: '',       duration: '',       msg_id: null }
-  ];
-
   function setTrackMode(m) {
     trackMode = m;
     document.getElementById('tr-mode-live').classList.toggle('active', m === 'live');
@@ -1463,13 +1450,6 @@
     trackFilter = f;
     document.querySelectorAll('#tr-filter-pills .pill').forEach(p => p.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    renderTrackTab();
-  }
-
-  function togglePreviewSample() {
-    previewOn = !previewOn;
-    if (previewOn) loadedCsvTrades = null;
-    document.getElementById('tr-preview-btn').textContent = previewOn ? '↩️ Canlıya Qayıt' : '🧪 Nümunə Önizləmə';
     renderTrackTab();
   }
 
@@ -1554,8 +1534,6 @@
         document.getElementById('tr-status-txt').textContent = '⚠️ CSV faylında uyğun siqnal sətri tapılmadı. Botdan "/kanal arxiv" ilə endirilmiş faylı seçin.';
         return;
       }
-      previewOn = false;
-      document.getElementById('tr-preview-btn').textContent = '🧪 Nümunə Önizləmə';
       loadedCsvTrades = parsed;
       setTrackMode('live');
     };
@@ -1566,7 +1544,7 @@
     document.getElementById('tr-updated-lbl').textContent = `${trackData.channel || '@kafkasignals'} · ${trackData.updated_at || ''}`;
     renderBenchmark();
 
-    const activeTrades = loadedCsvTrades || (previewOn ? PREVIEW_SAMPLE_TRADES : (trackData.live_trades || []));
+    const activeTrades = loadedCsvTrades || trackData.live_trades || [];
     const closed = activeTrades.filter(t => t.status !== 'open' && typeof t.r === 'number');
     const openCnt = activeTrades.filter(t => t.status === 'open').length;
 
@@ -1575,9 +1553,6 @@
     if (loadedCsvTrades) {
       b.className = 'banner ok';
       bt.textContent = `📁 Lokal CSV yükləndi: ${closed.length} bağlı + ${openCnt} açıq siqnal hesablandı (məlumat yalnız brauzerindədir).`;
-    } else if (previewOn) {
-      b.className = 'banner warn';
-      bt.textContent = `🧪 DİZAYN ÖNİZLƏMƏSİ — bu nümunə sətirlər real @kafkasignals nəticəsi DEYİL. Real arxiv üçün /kanal arxiv CSV faylını yükləyin.`;
     } else if (activeTrades.length === 0) {
       b.className = 'banner ok';
       bt.textContent = `🟢 @kafkasignals kanalı ${trackData.launch_date || '2026-12-10'} tarixində işə düşüb. İlk bağlanan canlı siqnallar /kanal arxiv exportu ilə buraya dərc ediləcək. Hazırda "7 İllik Etalon"a baxa və ya CSV yükləyə bilərsən.`;
@@ -1615,7 +1590,7 @@
     document.getElementById('tr-pf').textContent = nCl ? `Profit Factor: ${pf.toFixed(2)}` : 'Profit Factor: —';
     document.getElementById('tr-cnt').textContent = String(nCl);
     document.getElementById('tr-open-cnt').textContent = `${openCnt} aktiv / gözləyir`;
-    document.getElementById('tr-eq-tag').textContent = previewOn ? 'Nümunə Önizləmə' : (loadedCsvTrades ? 'Yüklənmiş CSV' : 'Canlı Arxiv');
+    document.getElementById('tr-eq-tag').textContent = loadedCsvTrades ? 'Yüklənmiş CSV' : 'Canlı Arxiv';
 
     drawEquitySvg(eqPts);
     const months = Object.keys(monMap).sort();
@@ -1654,7 +1629,7 @@
 
     lastTrackSummary = nCl
       ? [
-          `📊 KAFKA AÇIQ NƏTİCƏLƏR (${previewOn ? 'ÖNİZLƏMƏ' : '@kafkasignals'})`,
+          `📊 KAFKA AÇIQ NƏTİCƏLƏR (@kafkasignals)`,
           `Bağlı əməliyyat: ${nCl} (${wins} qazanc / ${losses} stop) · Açıq: ${openCnt}`,
           `Toplam: ${sumR >= 0 ? '+' : '−'}${Math.abs(sumR).toFixed(1)}R · Win Rate: ${wr.toFixed(1)}% · Maks DD: −${Math.abs(maxDD).toFixed(1)}R`,
           `— @kafkasignals (bütün qeydlər açıq arxivdə)`
@@ -1794,7 +1769,6 @@
     const q = sp.get('tab') || (window.location.hash || '').replace(/^#/, '');
     if (q && ['risk', 'rec', 'liq', 'comp', 'track'].includes(q)) switchTab(q, null);
     if (sp.get('view') === 'bench') setTrackMode('bench');
-    if (sp.get('preview') === '1' && !previewOn) togglePreviewSample();
   } catch (e) {}
 </script>
 </body>
