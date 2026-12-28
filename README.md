@@ -21,4 +21,4 @@
 - Açılış səhifəsinin girişindəki bilet: referal link `https://www.lbank.com/ref/6787V` (iki düymədə), dəvət kodu `6787V`, bonuslar, aksiyalar və risk qeydi.
 - Aksiyanın `data-end` vaxtı keçəndə sətir özü gizlənir. Yeni aksiya üçün `.row` sətri və `KAFKA_DICT`-ə tərcümə əlavə et, "yoxlanılıb" tarixini dəyiş.
 - Mənbə: `lbank.com/bonus/center` və `lbank.com/new-popular-events`.
-- Türkcə səhifədə bölmə göstərilmir (`NO_LBANK`), çünki xarici kripto birjasının türkcə tanıtımı Türkiyədə qadağandır.
+- Türkcə səhifədə bölməni yalnız saat qurşağı `Asia/Baku` olan cihazlar görür (`inAz`): Azərbaycanda çox telefon türkcədir, amma xarici kripto birjasının türkcə tanıtımı Türkiyədə qadağandır.

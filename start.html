@@ -79,7 +79,7 @@
   </div>
 
   <!-- LBank bölməsi. Məbləğlər lbank.com/bonus/center və aksiya səhifələrindən, 28.12.2026. Yenilə: sətirləri, data-end vaxtını və yoxlama tarixini.
-       Vaxtı bitən aksiya özü gizlənir. Türkcə səhifədə bölmə göstərilmir (aşağıda NO_LBANK). -->
+       Vaxtı bitən aksiya özü gizlənir. Türkcə səhifədə yalnız Azərbaycandakı cihazlara göstərilir (aşağıda inAz). -->
   <section class="tk" id="lbank" aria-labelledby="lb-h">
     <div class="tk-a">
       <h2 id="lb-h">LBank-da qeydiyyatdan keç</h2>
@@ -220,7 +220,7 @@ window.KAFKA_DICT = [
   ['Spot, fyuçers, kopi-treyd və Earn bir tətbiqdədir', 'Spot, vadeli, kopya işlem ve Earn tek uygulamada', 'Spot, futures, copy trading and Earn in one app'],
   ['LBank-ın məlumatına görə, 100 milyon dollarlıq qoruma fondu var', "LBank'ın bilgisine göre 100 milyon dolarlık koruma fonu var", 'LBank says it holds a $100 million protection fund'],
   ['Hazırda gedən aksiyalar', 'Devam eden kampanyalar', 'Offers running now'],
-  ['Son vaxt Bakı saatı ilədir. Aksiyanın səhifəsində “Register Now” düyməsinə basmasan, iştirakın sayılmır.', 'Son zaman Bakü saatine göredir. Kampanya sayfasında “Register Now” düğmesine basmazsan katılımın sayılmaz.', 'End times are in Baku time. Press “Register Now” on the offer page or your entry does not count.'],
+  ['Son vaxt Bakı saatı ilədir. Aksiyanın səhifəsində “Register Now” düyməsinə basmasan, iştirakın sayılmır.', 'Bitiş saatleri Bakü saatine göredir. Kampanya sayfasında “Register Now” düğmesine basmazsan katılımın sayılmaz.', 'End times are in Baku time. Press “Register Now” on the offer page or your entry does not count.'],
   ['100 USDT depozitə 10 USDT', '100 USDT yatırana 10 USDT', '10 USDT for a 100 USDT deposit'],
   ['başqa cüzdandan və ya birjadan köçürmə, spot hesabına verilir', 'başka cüzdan veya borsadan transfer, spot hesabına verilir', 'sent from another wallet or exchange, paid to your spot account'],
   ['İlk fyuçers əməliyyatına 3 USDT', 'İlk vadeli işleme 3 USDT', '3 USDT for your first futures trade'],
@@ -250,6 +250,7 @@ window.KAFKA_DICT = [
   ['Earn faiz kuponu: 200% illik göstəricidir. Faiz yalnız kuponun müddəti qədər və məhdud məbləğə hesablanır, yəni real qazanc kiçikdir.', 'Earn faiz kuponu: %200 yıllık orandır. Faiz yalnızca kuponun süresi kadar ve sınırlı bir tutara işler, yani gerçek kazanç küçüktür.', 'Earn boost voucher: 200% is a yearly rate. It only applies for the length of the voucher and to a limited amount, so the real gain is small.'],
   ['müddəti və məbləği məhduddur', 'süresi ve tutarı sınırlıdır', 'limited time and amount'],
   ['20 $', '20 $', '$20'],
+  ['200%', '%200', '200%'],
   ['Mövqe vauçeri: LBank marja verir, qazanc sənindir, itki vauçerdən gedir. Adətən 24 saat etibarlıdır.', 'Pozisyon kuponu: marjini LBank verir, kazanç senindir, kayıp kupondan düşer. Genelde 24 saat geçerlidir.', 'Position voucher: LBank provides the margin, you keep the profit, losses come out of the voucher. Usually valid for 24 hours.'],
   ['Fyuçers bonusu: yalnız fyuçersdə işləyir, özü çıxarılmır, onunla qazandığın çıxarılır. Yeni hesab tapşırıqlarında 3 gün etibarlıdır.', 'Vadeli bonus: yalnızca vadelide çalışır, kendisi çekilemez, onunla kazandığın çekilebilir. Yeni hesap görevlerinde 3 gün geçerlidir.', 'Futures bonus: works only in futures and cannot be withdrawn, but profit made with it can. For the new account tasks it is valid for 3 days.'],
   ['Sürpriz qutu: içindən nə çıxacağı təsadüfidir, 200 $ yuxarı həddir.', 'Sürpriz kutu: içinden ne çıkacağı rastgeledir, 200 $ üst sınırdır.', 'Mystery box: what you get is random, $200 is the upper limit.'],
@@ -265,9 +266,9 @@ window.KAFKA_DICT = [
 </script>
 <script src="i18n.js"></script>
 <script>
-  // Xarici kripto birjasının türkcə tanıtımı Türkiyədə qadağandır (SPK, 7518), ona görə bölmə türkcə səhifədə göstərilmir
-  var NO_LBANK = ['tr'], $ = function (id) { return document.getElementById(id); };
-  if (NO_LBANK.indexOf(KafkaLang.lang) >= 0) { $('lbank').remove(); $('earn').remove(); }
+  // Xarici kripto birjasının türkcə tanıtımı Türkiyədə qadağandır (SPK, 7518), ona görə türkcə səhifədə bölməni yalnız saat qurşağı Bakı olan cihaz görür
+  var $ = function (id) { return document.getElementById(id); }, inAz = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Baku';
+  if (KafkaLang.lang === 'tr' && !inAz) { $('lbank').remove(); $('earn').remove(); }
   else {
     var live = [].filter.call(document.querySelectorAll('#deals [data-end]'), function (e) { var on = new Date(e.getAttribute('data-end')) > new Date(); if (!on) e.remove(); return on; });
     if (!live.length) $('deals').remove();
