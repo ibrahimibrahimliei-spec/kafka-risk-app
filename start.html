@@ -18,10 +18,10 @@
   .flag svg { width: 30px; height: 20px; border-radius: 3px; display: block; }
   .flag.on { opacity: 1; }
   .flag.on svg { outline: 1.5px solid var(--gold); outline-offset: 2px; }
-  .hero { text-align: center; padding: 6px 0 22px; }
-  .hero img { width: 104px; height: 104px; }
+  .hero { text-align: center; padding: 2px 0 18px; }
+  .hero img { width: 76px; height: 76px; }
   h1, h2 { font-family: Georgia, "Times New Roman", serif; color: var(--gold); font-weight: 700; }
-  h1 { font-size: 32px; line-height: 1.15; margin: 8px 0 8px; }
+  h1 { font-size: 28px; line-height: 1.15; margin: 4px 0 4px; }
   h2 { font-size: 20px; margin: 30px 0 4px; }
   .hero p { color: var(--txt); max-width: 34ch; margin: 0 auto; text-wrap: balance; }
   .btn { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 13px 16px; margin-bottom: 9px; text-decoration: none; color: var(--txt); }
@@ -36,16 +36,120 @@
   .all { display: inline-block; color: var(--gold); font-weight: 600; margin-top: 12px; text-decoration: none; }
   ul { list-style: none; } li { padding: 9px 0; border-bottom: 1px solid var(--line); }
   footer { color: var(--muted); font-size: 12.5px; margin-top: 28px; text-align: center; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .top a { color: var(--gold); font-weight: 600; font-size: 14px; text-decoration: none; padding: 10px 0; }
+  /* LBank bölməsi: kəsilən bilet kimi */
+  .tk { --ink: #14171c; --brown: #6d4b0e; --hair: rgba(20, 23, 28, .17); background: linear-gradient(165deg, #f7efdd, #e5d8b9); color: var(--ink); border: 2px solid var(--gold); border-radius: 16px; margin-bottom: 24px; }
+  .tk-a { padding: 22px 18px 18px; } .tk-b { padding: 4px 18px 20px; }
+  .tk h2 { color: var(--ink); font-size: 32px; line-height: 1.12; margin: 0 0 8px; text-wrap: balance; }
+  .tk h3 { font: 700 20px/1.25 Georgia, "Times New Roman", serif; margin: 22px 0 4px; }
+  .tk a { color: var(--brown); font-weight: 600; }
+  .tk small, .tk .fine { color: #4d4739; font-size: 13px; line-height: 1.45; }
+  .tk .cta { display: block; background: var(--ink); color: #f7efdd; font-size: 19px; font-weight: 700; text-align: center; text-decoration: none; border-radius: 12px; padding: 17px 12px; margin: 16px 0 12px; }
+  .tk .cta:active { transform: scale(.985); }
+  .code { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .code b { font-size: 20px; letter-spacing: .06em; }
+  .code button { font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; color: var(--ink); background: none; border: 1.5px solid var(--ink); border-radius: 9px; padding: 10px 14px; cursor: pointer; }
+  .tear { position: relative; border-top: 2px dashed #b98a3c; margin: 0 20px; }
+  .tear::before, .tear::after { content: ""; position: absolute; top: -14px; width: 22px; height: 22px; border: 2px solid var(--gold); border-radius: 50%; background: var(--bg); }
+  .tear::before { left: -34px; clip-path: inset(-2px -2px -2px 12px); } .tear::after { right: -34px; clip-path: inset(-2px 12px -2px -2px); }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--hair); }
+  .row[hidden] { display: none; }
+  .row small { display: block; } .row div:last-child { text-align: right; max-width: 150px; }
+  .row b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .tk .fine { margin-top: 10px; }
+  .tk ul li { border: 0; padding: 5px 0 5px 20px; position: relative; } .tk ul li::before { content: ""; position: absolute; left: 0; top: 13px; width: 9px; height: 3px; background: #b98a3c; }
+  .tk ol { padding-left: 21px; } .tk ol li { border: 0; padding: 5px 0 5px 3px; }
+  .more { width: 100%; background: none; border: 0; color: var(--brown); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; text-align: left; padding: 15px 0; cursor: pointer; }
+  .tk details { border-top: 1px solid var(--hair); } .tk details + details { border-bottom: 1px solid var(--hair); margin-bottom: 14px; } .tk .more + details, .tk .links + details { margin-top: 6px; }
+  .tk summary { font-weight: 700; font-size: 16px; padding: 14px 0; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .tk summary::-webkit-details-marker { display: none; } .tk summary::after { content: ""; width: 9px; height: 9px; border: solid var(--brown); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-3px, -3px); margin-right: 4px; }
+  .tk details[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); } .tk details[open] { padding-bottom: 12px; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 12px; } .links a { padding: 6px 0; font-size: 14px; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 6px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="flags" id="flags"></div>
+  <div class="top"><a href="https://t.me/kafkasignals">Telegram kanalı</a><div class="flags" id="flags"></div></div>
   <div class="hero">
     <img src="logo.png" alt="Kafka Signals">
     <h1>Kafka Signals</h1>
     <p>Hiss yoxdur. Yalnız data, risk və səbir.</p>
   </div>
+
+  <!-- LBank bölməsi. Məbləğlər lbank.com/bonus/center və aksiya səhifələrindən, 28.12.2026. Yenilə: sətirləri, data-end vaxtını və yoxlama tarixini.
+       Vaxtı bitən aksiya özü gizlənir. Türkcə səhifədə bölmə göstərilmir (aşağıda NO_LBANK). -->
+  <section class="tk" id="lbank" aria-labelledby="lb-h">
+    <div class="tk-a">
+      <h2 id="lb-h">LBank-da qeydiyyatdan keç</h2>
+      <p>Yeni hesaba vauçer və bonuslar verilir. Bu düymə ilə girəndə dəvət kodu özü yazılı gəlir.</p>
+      <a class="cta" href="https://www.lbank.com/ref/6787V" rel="sponsored noopener">Qeydiyyatdan keç</a>
+      <div class="code"><span>Dəvət kodu</span> <b id="ref">6787V</b> <button type="button" id="copy">Kopyala</button></div>
+      <p class="fine">Reklam. Bu, referal linkdir: qeydiyyatdan keçsən, biz komissiya ala bilərik.</p>
+    </div>
+    <div class="tear"></div>
+    <div class="tk-b">
+      <h3>Yeni hesabın bonusları</h3>
+      <div class="row"><div>Qeydiyyat<small>müddəti və məbləği məhduddur</small></div><div><b>200%</b><small>illik Earn faiz kuponu</small></div></div>
+      <div class="row"><div>Şəxsiyyət təsdiqi</div><div><b>20 $</b><small>ETH mövqe vauçeri</small></div></div>
+      <div class="row"><div>İlk kripto alışı<small>ən azı 10 USDT</small></div><div><b>3 USDT</b><small>fyuçers bonusu</small></div></div>
+      <div class="row"><div>Depozit<small>ən azı 100 USDT</small></div><div><b>10 USDT</b><small>fyuçers bonusu</small></div></div>
+      <div class="row"><div>Spot dövriyyə<small>ən azı 100 USDT</small></div><div><b>200 $-a qədər</b><small>sürpriz qutu</small></div></div>
+      <div class="row"><div>Fyuçers dövriyyə<small>ən azı 1 000 USDT</small></div><div><b>200 $-a qədər</b><small>sürpriz qutu</small></div></div>
+      <div class="row"><div>LBank Card müraciəti<small>ölkən dəstəklənirsə</small></div><div><b>10 USDT</b><small>xərcləmə kuponu</small></div></div>
+      <p class="fine">Qeydiyyatdan sonra 14 gün ərzində tamamlamaq lazımdır. 28.12.2026-da yoxlanılıb, LBank şərtləri dəyişə bilər.</p>
+
+      <h3>Niyə LBank?</h3>
+      <ul>
+        <li>Kanalda siqnal verdiyimiz coinlər var, cəmi 840-dan çox fyuçers cütü</li>
+        <li>Çox cütdə ən kiçik fyuçers əməliyyatı 5 USDT-dir, az pulla öyrənmək olur</li>
+        <li>Komissiya: spot 0,1%, fyuçers 0,02% (limit) və 0,06% (market)</li>
+        <li>Spot, fyuçers, kopi-treyd və Earn bir tətbiqdədir</li>
+        <li>LBank-ın məlumatına görə, 100 milyon dollarlıq qoruma fondu var</li>
+      </ul>
+
+      <div id="deals">
+        <h3>Hazırda gedən aksiyalar</h3>
+        <p class="fine">Son vaxt Bakı saatı ilədir. Aksiyanın səhifəsində “Register Now” düyməsinə basmasan, iştirakın sayılmır.</p>
+        <div class="row" data-end="2026-12-31T20:00:00+04:00"><div>100 USDT depozitə 10 USDT<small>başqa cüzdandan və ya birjadan köçürmə, spot hesabına verilir</small></div><div><b>31.12</b><small>19:59</small></div></div>
+        <div class="row" data-end="2026-12-31T20:00:00+04:00"><div>İlk fyuçers əməliyyatına 3 USDT<small>fyuçersə 100 USDT köçür, marja ən azı 10 USDT</small></div><div><b>31.12</b><small>19:59</small></div></div>
+        <div class="row" data-end="2026-12-31T20:00:00+04:00"><div>VIP2 sınaq kartı<small>aksiya vaxtı qeydiyyatdan keçənə, daha aşağı komissiya</small></div><div><b>31.12</b><small>19:59</small></div></div>
+        <div class="row" data-end="2027-01-01T15:00:00+04:00"><div>İlk spot və ilk fyuçers əməliyyatına 5 + 5 USDT bonus<small>hər biri ən azı 100 USDT köçürmə istəyir, fond 70 000 $</small></div><div><b>01.01</b><small>14:59</small></div></div>
+        <div class="row" data-end="2027-01-03T20:00:00+04:00"><div>LBank Card üçün 10 $ kupon<small>ilk kart müraciəti, ölkən dəstəklənirsə</small></div><div><b>03.01</b><small>19:59</small></div></div>
+        <div class="row" data-end="2027-01-05T20:00:00+04:00"><div>Yeni il lotereyası, fond 27 000 $<small>qeydiyyat və şəxsiyyət təsdiqi 1 şans verir</small></div><div><b>05.01</b><small>19:59</small></div></div>
+        <div class="row" data-end="2027-01-12T14:00:00+04:00"><div>Milad aksiyası, fond 250 000 $<small>qeydiyyat, fyuçersə 100 USDT köçürmə və 100 USDT dövriyyə</small></div><div><b>12.01</b><small>13:59</small></div></div>
+        <div class="row" data-end="2027-01-30T20:00:00+04:00"><div>Earn: illik 12%-ə qədər gəlir<small>müddət və məbləğ məhduddur</small></div><div><b>30.01</b><small>19:59</small></div></div>
+        <button type="button" class="more" id="more" hidden>Bütün aksiyaları göstər</button>
+        <p class="fine">Aksiyalar adətən üst-üstə yığılmır, bəziləri hər ölkədə açıq deyil.</p>
+      </div>
+      <div class="links"><a href="https://www.lbank.com/bonus/center">LBank-ın bonus səhifəsi</a><a href="https://www.lbank.com/new-popular-events">Aksiyaların rəsmi siyahısı</a></div>
+
+      <details>
+        <summary>Necə başlamalı?</summary>
+        <ol>
+          <li>Düyməyə bas, e-poçtla qeydiyyatdan keç. +994 nömrələrinə qeydiyyat SMS-i getmir.</li>
+          <li>Şəxsiyyət təsdiqini keç. Təsdiq alınmayıbsa, pul köçürmə.</li>
+          <li>Rewards bölməsində istədiyin aksiyanı aç və “Register Now” düyməsinə bas.</li>
+          <li>Kiçik məbləğlə başla, hər əməliyyatda balansın 1%-dən çoxunu riskə atma.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Bu bonuslar nə deməkdir?</summary>
+        <ul>
+          <li>Earn faiz kuponu: 200% illik göstəricidir. Faiz yalnız kuponun müddəti qədər və məhdud məbləğə hesablanır, yəni real qazanc kiçikdir.</li>
+          <li>Mövqe vauçeri: LBank marja verir, qazanc sənindir, itki vauçerdən gedir. Adətən 24 saat etibarlıdır.</li>
+          <li>Fyuçers bonusu: yalnız fyuçersdə işləyir, özü çıxarılmır, onunla qazandığın çıxarılır. Yeni hesab tapşırıqlarında 3 gün etibarlıdır.</li>
+          <li>Sürpriz qutu: içindən nə çıxacağı təsadüfidir, 200 $ yuxarı həddir.</li>
+          <li>LBank-ın “10 000 USDT” yazısı ən yuxarı həddir, çox hissəsi böyük dövriyyə istəyir. Onu qovma.</li>
+        </ul>
+      </details>
+      <p class="fine">18+. Fyuçers yüksək risklidir, itirə bilməyəcəyin pulu qoyma və bonus xatirinə artıq əməliyyat açma.</p>
+      <p class="fine">LBank-ın Azərbaycanda lisenziyası haqqında məlumatımız yoxdur. ABŞ, Kanada, Hindistan, BƏƏ və bəzi başqa ölkələrə xidmət göstərmir.</p>
+      <a class="cta" href="https://www.lbank.com/ref/6787V" rel="sponsored noopener">Qeydiyyatdan keç</a>
+      <p class="fine"><a href="https://www.lbank.info/ref/6787V" rel="sponsored noopener">Link açılmırsa, ehtiyat ünvan</a></p>
+    </div>
+  </section>
 
   <a class="btn main" href="https://t.me/kafkasignals"><b>Telegram kanalı</b><span>Siqnallar və nəticələr, pulsuz</span></a>
   <a class="btn" href="https://t.me/lbank_signalbot?start=web"><b>Telegram botu</b><span>7 dərslik mini-kurs, risk bələdçisi, bazarın vəziyyəti</span></a>
@@ -62,7 +166,8 @@
   <ul>
     <li>Hər əməliyyatda balansın yalnız 1%-i riskdədir.</li>
     <li>Giriş, stop və hədəf əvvəlcədən yazılır.</li>
-    <li>Heç kimdən pul almırıq və hesab idarə etmirik.</li>
+    <li>Abunəçilərdən pul almırıq və hesab idarə etmirik.</li>
+    <li id="earn">LBank linkimizlə qeydiyyatdan keçsən, LBank bizə komissiya verə bilər.</li>
   </ul>
   <footer>Maliyyə məsləhəti deyil. Kripto futures yüksək risklidir, keçmiş nəticə gələcək qazanca zəmanət vermir.</footer>
 </div>
@@ -82,7 +187,78 @@ window.KAFKA_DICT = [
   ['Necə işləyirik', 'Nasıl çalışıyoruz', 'How we work'],
   ['Hər əməliyyatda balansın yalnız 1%-i riskdədir.', "Her işlemde bakiyenin yalnızca %1'i risktedir.", 'Only 1% of the balance is at risk in each trade.'],
   ['Giriş, stop və hədəf əvvəlcədən yazılır.', 'Giriş, stop ve hedef önceden yazılır.', 'Entry, stop and target are written in advance.'],
-  ['Heç kimdən pul almırıq və hesab idarə etmirik.', 'Kimseden para almıyoruz ve hesap yönetmiyoruz.', 'We take no money from anyone and manage no accounts.'],
+  ['Abunəçilərdən pul almırıq və hesab idarə etmirik.', 'Abonelerden para almıyoruz ve hesap yönetmiyoruz.', 'We take no money from subscribers and manage no accounts.'],
+  ['LBank linkimizlə qeydiyyatdan keçsən, LBank bizə komissiya verə bilər.', 'LBank bağlantımızla kaydolursan LBank bize komisyon ödeyebilir.', 'If you sign up through our LBank link, LBank may pay us a commission.'],
+  ['LBank-da qeydiyyatdan keç', "LBank'a kaydol", 'Sign up at LBank'],
+  ['Yeni hesaba vauçer və bonuslar verilir. Bu düymə ilə girəndə dəvət kodu özü yazılı gəlir.', 'Yeni hesaba kupon ve bonuslar verilir. Bu düğmeyle girince davet kodu hazır gelir.', 'New accounts get vouchers and bonuses. This button fills in the invite code for you.'],
+  ['Qeydiyyatdan keç', 'Kaydol', 'Sign up'],
+  ['Dəvət kodu', 'Davet kodu', 'Invite code'],
+  ['Kopyala', 'Kopyala', 'Copy'],
+  ['Kopyalandı', 'Kopyalandı', 'Copied'],
+  ['Reklam. Bu, referal linkdir: qeydiyyatdan keçsən, biz komissiya ala bilərik.', 'Reklam. Bu bir referans bağlantısıdır: kaydolursan komisyon alabiliriz.', 'Ad. This is a referral link: if you sign up, we may earn a commission.'],
+  ['Yeni hesabın bonusları', 'Yeni hesap bonusları', 'New account bonuses'],
+  ['Qeydiyyat', 'Kayıt', 'Sign-up'],
+  ['illik Earn faiz kuponu', 'yıllık Earn faiz kuponu', 'APR Earn boost voucher'],
+  ['Şəxsiyyət təsdiqi', 'Kimlik doğrulama', 'Identity check'],
+  ['ETH mövqe vauçeri', 'ETH pozisyon kuponu', 'ETH position voucher'],
+  ['İlk kripto alışı', 'İlk kripto alımı', 'First crypto purchase'],
+  ['ən azı 10 USDT', 'en az 10 USDT', 'at least 10 USDT'],
+  ['fyuçers bonusu', 'vadeli işlem bonusu', 'futures bonus'],
+  ['Depozit', 'Para yatırma', 'Deposit'],
+  ['ən azı 100 USDT', 'en az 100 USDT', 'at least 100 USDT'],
+  ['Spot dövriyyə', 'Spot hacim', 'Spot volume'],
+  ['200 $-a qədər', "200 $'a kadar", 'Up to $200'],
+  ['sürpriz qutu', 'sürpriz kutu', 'mystery box'],
+  ['Fyuçers dövriyyə', 'Vadeli hacim', 'Futures volume'],
+  ['ən azı 1 000 USDT', 'en az 1.000 USDT', 'at least 1,000 USDT'],
+  ['LBank Card müraciəti', 'LBank Card başvurusu', 'LBank Card application'],
+  ['ölkən dəstəklənirsə', 'ülken destekleniyorsa', 'if your country is supported'],
+  ['xərcləmə kuponu', 'harcama kuponu', 'spending voucher'],
+  ['Qeydiyyatdan sonra 14 gün ərzində tamamlamaq lazımdır. 28.12.2026-da yoxlanılıb, LBank şərtləri dəyişə bilər.', 'Kayıttan sonra 14 gün içinde tamamlanmalı. 28.12.2026 tarihinde kontrol edildi, LBank koşulları değiştirebilir.', 'Must be completed within 14 days of signing up. Checked on 28 Dec 2026; LBank can change the terms.'],
+  ['Niyə LBank?', 'Neden LBank?', 'Why LBank?'],
+  ['Kanalda siqnal verdiyimiz coinlər var, cəmi 840-dan çox fyuçers cütü', "Kanalda sinyal verdiğimiz coinler var, toplam 840'tan fazla vadeli işlem çifti", 'It lists the coins we post signals on, over 840 futures pairs in total'],
+  ['Çox cütdə ən kiçik fyuçers əməliyyatı 5 USDT-dir, az pulla öyrənmək olur', 'Çoğu çiftte en küçük vadeli işlem 5 USDT, az parayla öğrenebilirsin', 'The smallest futures order on most pairs is 5 USDT, so you can learn with little money'],
+  ['Komissiya: spot 0,1%, fyuçers 0,02% (limit) və 0,06% (market)', 'Komisyon: spot %0,1, vadeli %0,02 (limit) ve %0,06 (piyasa)', 'Fees: spot 0.1%, futures 0.02% (limit) and 0.06% (market)'],
+  ['Spot, fyuçers, kopi-treyd və Earn bir tətbiqdədir', 'Spot, vadeli, kopya işlem ve Earn tek uygulamada', 'Spot, futures, copy trading and Earn in one app'],
+  ['LBank-ın məlumatına görə, 100 milyon dollarlıq qoruma fondu var', "LBank'ın bilgisine göre 100 milyon dolarlık koruma fonu var", 'LBank says it holds a $100 million protection fund'],
+  ['Hazırda gedən aksiyalar', 'Devam eden kampanyalar', 'Offers running now'],
+  ['Son vaxt Bakı saatı ilədir. Aksiyanın səhifəsində “Register Now” düyməsinə basmasan, iştirakın sayılmır.', 'Son zaman Bakü saatine göredir. Kampanya sayfasında “Register Now” düğmesine basmazsan katılımın sayılmaz.', 'End times are in Baku time. Press “Register Now” on the offer page or your entry does not count.'],
+  ['100 USDT depozitə 10 USDT', '100 USDT yatırana 10 USDT', '10 USDT for a 100 USDT deposit'],
+  ['başqa cüzdandan və ya birjadan köçürmə, spot hesabına verilir', 'başka cüzdan veya borsadan transfer, spot hesabına verilir', 'sent from another wallet or exchange, paid to your spot account'],
+  ['İlk fyuçers əməliyyatına 3 USDT', 'İlk vadeli işleme 3 USDT', '3 USDT for your first futures trade'],
+  ['fyuçersə 100 USDT köçür, marja ən azı 10 USDT', 'vadeliye 100 USDT aktar, marjin en az 10 USDT', 'move 100 USDT to futures, margin at least 10 USDT'],
+  ['VIP2 sınaq kartı', 'VIP2 deneme kartı', 'VIP2 trial card'],
+  ['aksiya vaxtı qeydiyyatdan keçənə, daha aşağı komissiya', 'kampanya süresinde kaydolana, daha düşük komisyon', 'for sign-ups during the offer, lower fees'],
+  ['İlk spot və ilk fyuçers əməliyyatına 5 + 5 USDT bonus', 'İlk spot ve ilk vadeli işleme 5 + 5 USDT bonus', '5 + 5 USDT bonus for your first spot and first futures trade'],
+  ['hər biri ən azı 100 USDT köçürmə istəyir, fond 70 000 $', 'her biri en az 100 USDT transfer ister, havuz 70.000 $', 'each needs a transfer of at least 100 USDT, $70,000 pool'],
+  ['LBank Card üçün 10 $ kupon', 'LBank Card için 10 $ kupon', '$10 voucher for LBank Card'],
+  ['ilk kart müraciəti, ölkən dəstəklənirsə', 'ilk kart başvurusu, ülken destekleniyorsa', 'first card application, if your country is supported'],
+  ['Yeni il lotereyası, fond 27 000 $', 'Yeni yıl çekilişi, havuz 27.000 $', 'New Year draw, $27,000 pool'],
+  ['qeydiyyat və şəxsiyyət təsdiqi 1 şans verir', 'kayıt ve kimlik doğrulama 1 hak verir', 'sign-up plus identity check gives 1 draw'],
+  ['Milad aksiyası, fond 250 000 $', 'Noel kampanyası, havuz 250.000 $', 'Christmas event, $250,000 pool'],
+  ['qeydiyyat, fyuçersə 100 USDT köçürmə və 100 USDT dövriyyə', 'kayıt, vadeliye 100 USDT aktarma ve 100 USDT hacim', 'sign-up, 100 USDT moved to futures and 100 USDT volume'],
+  ['Earn: illik 12%-ə qədər gəlir', "Earn: yıllık %12'ye kadar getiri", 'Earn: up to 12% a year'],
+  ['müddət və məbləğ məhduddur', 'süre ve tutar sınırlıdır', 'limited time and amount'],
+  ['Bütün aksiyaları göstər', 'Tüm kampanyaları göster', 'Show all offers'],
+  ['Aksiyalar adətən üst-üstə yığılmır, bəziləri hər ölkədə açıq deyil.', 'Kampanyalar genelde birleştirilmez, bazıları her ülkede açık değildir.', 'Offers usually cannot be combined, and some are not open in every country.'],
+  ['LBank-ın bonus səhifəsi', "LBank'ın bonus sayfası", 'LBank bonus page'],
+  ['Aksiyaların rəsmi siyahısı', 'Kampanyaların resmi listesi', 'Official list of offers'],
+  ['Necə başlamalı?', 'Nasıl başlamalı?', 'How do I start?'],
+  ['Düyməyə bas, e-poçtla qeydiyyatdan keç. +994 nömrələrinə qeydiyyat SMS-i getmir.', "Düğmeye bas, e-posta ile kaydol. +994 numaralarına kayıt SMS'i gitmiyor.", 'Press the button and sign up with your email. Sign-up SMS codes are not sent to +994 numbers.'],
+  ['Şəxsiyyət təsdiqini keç. Təsdiq alınmayıbsa, pul köçürmə.', 'Kimlik doğrulamasını yap. Onay gelmeden para yatırma.', 'Pass the identity check. Do not send money before it is approved.'],
+  ['Rewards bölməsində istədiyin aksiyanı aç və “Register Now” düyməsinə bas.', 'Rewards bölümünde istediğin kampanyayı aç ve “Register Now” düğmesine bas.', 'Open the offer you want under Rewards and press “Register Now”.'],
+  ['Kiçik məbləğlə başla, hər əməliyyatda balansın 1%-dən çoxunu riskə atma.', "Küçük tutarla başla, her işlemde bakiyenin %1'inden fazlasını riske atma.", 'Start small and never risk more than 1% of your balance on a trade.'],
+  ['Bu bonuslar nə deməkdir?', 'Bu bonuslar ne demek?', 'What do these bonuses mean?'],
+  ['Earn faiz kuponu: 200% illik göstəricidir. Faiz yalnız kuponun müddəti qədər və məhdud məbləğə hesablanır, yəni real qazanc kiçikdir.', 'Earn faiz kuponu: %200 yıllık orandır. Faiz yalnızca kuponun süresi kadar ve sınırlı bir tutara işler, yani gerçek kazanç küçüktür.', 'Earn boost voucher: 200% is a yearly rate. It only applies for the length of the voucher and to a limited amount, so the real gain is small.'],
+  ['müddəti və məbləği məhduddur', 'süresi ve tutarı sınırlıdır', 'limited time and amount'],
+  ['20 $', '20 $', '$20'],
+  ['Mövqe vauçeri: LBank marja verir, qazanc sənindir, itki vauçerdən gedir. Adətən 24 saat etibarlıdır.', 'Pozisyon kuponu: marjini LBank verir, kazanç senindir, kayıp kupondan düşer. Genelde 24 saat geçerlidir.', 'Position voucher: LBank provides the margin, you keep the profit, losses come out of the voucher. Usually valid for 24 hours.'],
+  ['Fyuçers bonusu: yalnız fyuçersdə işləyir, özü çıxarılmır, onunla qazandığın çıxarılır. Yeni hesab tapşırıqlarında 3 gün etibarlıdır.', 'Vadeli bonus: yalnızca vadelide çalışır, kendisi çekilemez, onunla kazandığın çekilebilir. Yeni hesap görevlerinde 3 gün geçerlidir.', 'Futures bonus: works only in futures and cannot be withdrawn, but profit made with it can. For the new account tasks it is valid for 3 days.'],
+  ['Sürpriz qutu: içindən nə çıxacağı təsadüfidir, 200 $ yuxarı həddir.', 'Sürpriz kutu: içinden ne çıkacağı rastgeledir, 200 $ üst sınırdır.', 'Mystery box: what you get is random, $200 is the upper limit.'],
+  ['LBank-ın “10 000 USDT” yazısı ən yuxarı həddir, çox hissəsi böyük dövriyyə istəyir. Onu qovma.', "LBank'ın “10.000 USDT” yazısı üst sınırdır, büyük kısmı yüksek hacim ister. Peşinden koşma.", 'LBank\'s “10,000 USDT” is the upper limit and most of it needs very high volume. Do not chase it.'],
+  ['18+. Fyuçers yüksək risklidir, itirə bilməyəcəyin pulu qoyma və bonus xatirinə artıq əməliyyat açma.', '18+. Vadeli işlemler yüksek risklidir, kaybedemeyeceğin parayı koyma ve bonus uğruna fazladan işlem açma.', '18+. Futures are high risk. Do not put in money you cannot afford to lose, and do not open extra trades for a bonus.'],
+  ['LBank-ın Azərbaycanda lisenziyası haqqında məlumatımız yoxdur. ABŞ, Kanada, Hindistan, BƏƏ və bəzi başqa ölkələrə xidmət göstərmir.', "LBank'ın Azerbaycan'da lisansı olduğuna dair bilgimiz yok. ABD, Kanada, Hindistan, BAE ve bazı başka ülkelere hizmet vermiyor.", 'We have no information about an LBank licence in Azerbaijan. LBank does not serve the US, Canada, India, the UAE and some other countries.'],
+  ['Link açılmırsa, ehtiyat ünvan', 'Bağlantı açılmazsa yedek adres', 'Backup address if the link does not open'],
   ['Maliyyə məsləhəti deyil. Kripto futures yüksək risklidir, keçmiş nəticə gələcək qazanca zəmanət vermir.', 'Finansal tavsiye değildir. Kripto vadeli işlemler yüksek risklidir, geçmiş sonuçlar gelecekteki kazancı garanti etmez.', 'Not financial advice. Crypto futures are high risk and past results do not guarantee future profit.'],
   ['{} · {} gün {} saat', '{} · {} gün {} saat', '{} · {} d {} h'],
   ['{} · {} saat {} dəq', '{} · {} saat {} dk', '{} · {} h {} min'],
@@ -91,6 +267,23 @@ window.KAFKA_DICT = [
 </script>
 <script src="i18n.js"></script>
 <script>
+  // Xarici kripto birjasının türkcə tanıtımı Türkiyədə qadağandır (SPK, 7518), ona görə bölmə türkcə səhifədə göstərilmir
+  var NO_LBANK = ['tr'], $ = function (id) { return document.getElementById(id); };
+  if (NO_LBANK.indexOf(KafkaLang.lang) >= 0) { $('lbank').remove(); $('earn').remove(); }
+  else {
+    var live = [].filter.call(document.querySelectorAll('#deals [data-end]'), function (e) { var on = new Date(e.getAttribute('data-end')) > new Date(); if (!on) e.remove(); return on; });
+    if (!live.length) $('deals').remove();
+    else if (live.length > 4) {
+      live.slice(4).forEach(function (e) { e.hidden = true; });
+      $('more').hidden = false;
+      $('more').onclick = function () { live.forEach(function (e) { e.hidden = false; }); this.remove(); };
+    }
+    $('copy').onclick = function () {
+      var b = this, ok = function () { b.textContent = 'Kopyalandı'; setTimeout(function () { b.textContent = 'Kopyala'; }, 1800); };
+      var old = function () { var r = document.createRange(), s = getSelection(); r.selectNodeContents($('ref')); s.removeAllRanges(); s.addRange(r); try { if (document.execCommand('copy')) ok(); } catch (e) {} };
+      if (navigator.clipboard) navigator.clipboard.writeText($('ref').textContent).then(ok, old); else old();
+    };
+  }
   KafkaLang.start();
   document.getElementById('calc').href += '&lang=' + KafkaLang.lang;
   document.getElementById('all').href += '&lang=' + KafkaLang.lang;
