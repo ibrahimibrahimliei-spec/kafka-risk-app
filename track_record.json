@@ -3,7 +3,7 @@
   "channel": "@kafkasignals",
   "channel_url": "https://t.me/kafkasignals",
   "launch_date": "2026-12-10",
-  "updated_at": "2026-12-30 10:25 (+04)",
+  "updated_at": "2026-12-30 20:27 (+04)",
   "source": "Kafka bot (avtomatik)",
   "live_trades": [
     {
@@ -291,6 +291,17 @@
       "pct": "+19.9%",
       "duration": "1 saat 20 dəq",
       "msg_id": 160
+    },
+    {
+      "date": "2026-12-30 19:50",
+      "month": "2026-12",
+      "symbol": "MAGMA",
+      "side": "SHORT",
+      "status": "open",
+      "r": null,
+      "pct": "",
+      "duration": "",
+      "msg_id": 163
     }
   ],
   "benchmark": {
